@@ -1,4 +1,4 @@
 # 关闭 GitHub Linguist 语言统计。
-# 本仓源码为 Aelir（.ael），对照夹具（.s）、测试脚本（.sh/.py）不纳入语言占比；
-# 不在仓库主页显示语言进度条。
-* linguist-detectable=false
+# 本仓源码为 Aelir（.ael，未在 Linguist 登记，本就不计入）；
+# 测试脚本（.sh/.py）也不纳入语言占比，不在主页显示语言进度条。
+* -linguist-detectable
