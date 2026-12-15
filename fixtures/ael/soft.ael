@@ -1,7 +1,0 @@
-ino main():
-    ino kwa = 7
-    bal(kwa)
-    ino i
-    pro i kwa 0, 2:
-        bal(i)
-    buy 0

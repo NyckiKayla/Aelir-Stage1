@@ -1,7 +1,0 @@
-## aelir 直接驱动 Metal：通过 nga 调用 C/ObjC shim
-nga lut mshim(uhl* title, ino w, ino h)
-
-ino main():
-    ngi:
-        mshim("aelir metal", 640, 480)
-    buy 0

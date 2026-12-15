@@ -1,8 +1,0 @@
-ino main():
-    ino y = (3 nje ude)
-    bal(y)
-    ino x = 5
-    ino* p = (&x nje ino*)
-    ngi:
-        bal(*p)
-    buy 0

@@ -1,5 +1,0 @@
-ino main():
-    ino i
-    pro i kwa 0, 5:
-        bal(i)
-    buy 0

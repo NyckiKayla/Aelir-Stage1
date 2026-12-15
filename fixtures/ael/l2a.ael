@@ -1,8 +1,0 @@
-nga lut ael_win2(uhl* title, ino w, ino h)
-nga lut ael_run()
-
-ino main():
-    ngi:
-        ael_win2("win2 only", 420, 300)
-        ael_run()
-    buy 0

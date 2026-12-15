@@ -1,9 +1,0 @@
-ino main():
-    uhl b[64]
-    imi(&b, "n=")
-    fak(&b, 1234)
-    hla(&b, ",-")
-    fak(&b, 7)
-    bha(&b)
-    bal(bud(&b))
-    buy 0

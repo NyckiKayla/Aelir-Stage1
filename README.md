@@ -15,7 +15,6 @@ Aelir 项目的二级编译器：用 Aelir 自己写的完整编译器（词法 
 | `src/` | 编译器本体 `compiler.ael`、词法 `lex.ael`/`slex.ael`、运行时 `runtime.ael`、入口 `s1_main.ael`、编译器内部测试宿主、命名校验器 `hlo.ael`、示例 `sample.ael` |
 | `lib/` | 语言标准库：`buf/dyn/fmt/io/json/math/str/trig/txt.ael` |
 | `tests/` | 语言 / 借用检查 / 库 / 布局 / 内核用例；含 `.out`/`.expect`/`.ila` 对照基准 |
-| `fixtures/` | 示例 `.ael` 与汇编对照 `.s` 夹具 |
 | `scripts/` | 构建、自举定点、三条验收链（可执行 / `.o+ld` / 原生流水线） |
 | `tools/` | 语言层小程序（`grep`/`wc`）与 Mach-O 辅助工具 |
 

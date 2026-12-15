@@ -1,6 +1,0 @@
-lah ino old(ino x):
-    buy x
-
-ino main():
-    bal(old(1))
-    buy 0

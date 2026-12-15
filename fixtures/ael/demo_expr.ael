@@ -1,8 +1,0 @@
-# 使用库模块求值
-uti "lib_expr.ael"
-
-ino main():
-    uhl src[64]
-    imi(&src, "2+3*4-6/2")
-    bal(eval_expr(&src))
-    buy 0

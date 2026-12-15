@@ -1,9 +1,0 @@
-isa node:
-    ino kind
-    ino val
-
-isa node[8] nodes
-
-ino main():
-    bal(1)
-    buy 0
