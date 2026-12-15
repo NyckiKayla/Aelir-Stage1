@@ -1,0 +1,76 @@
+# 按值内嵌的结构体字段：整块赋值、整块当值（阶段 Z6c）
+#   以前 s.a = t 会报「字段不能整个赋值」，现在整块搬字节（和变量之间赋值一样）
+isa Pt:
+    ino x
+    ino y
+
+isa Seg:
+    ino tag
+    isa Pt a
+    isa Pt b
+
+isa Seg* gs
+
+isa Pt mkt(ino x, ino y):
+    isa Pt p
+    p.x = x
+    p.y = y
+    buy p
+
+ino sumpt(isa Pt p):
+    buy p.x + p.y
+
+ino main():
+    isa Seg s
+    isa Pt t
+    isa Pt u
+    isa Seg* q
+    isa Pt* r
+
+    t.x = 1
+    t.y = 2
+    s.tag = 7
+
+    # 1) 字段 = 局部结构体
+    s.a = t
+    bal(s.a.x + s.a.y + s.tag)
+    bha("\n")
+
+    # 2) 字段 = 函数返回的结构体
+    s.b = mkt(3, 4)
+    bal(s.b.x + s.b.y)
+    bha("\n")
+
+    # 3) 字段 = 另一个字段（整块搬）
+    s.a = s.b
+    bal(s.a.x + s.a.y)
+    bha("\n")
+
+    # 4) 字段整块当值用：赋给局部、按值传参、直接点字段
+    u = s.b
+    bal(u.x + u.y)
+    bha("\n")
+    bal(sumpt(s.b))
+    bha("\n")
+    bal(mkt(5, 6).y)
+    bha("\n")
+
+    # 5) 全局结构体指针的字段
+    gs = akha Seg
+    gs.a = t
+    bal(gs.a.x + gs.a.y)
+    bha("\n")
+
+    # 6) 堆上结构体的字段
+    q = akha Seg
+    q.a = t
+    q.b = mkt(8, 9)
+    bal(q.a.x + q.b.y)
+    bha("\n")
+
+    # 7) 字段地址照旧
+    r = &s.b
+    r.x = 99
+    bal(s.b.x + s.b.y)
+    bha("\n")
+    buy 0

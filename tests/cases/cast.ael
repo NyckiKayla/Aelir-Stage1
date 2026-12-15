@@ -1,0 +1,9 @@
+ino main():
+    nta f
+    ino n
+    f = (3 nje nta)
+    fra(f)
+    n = (f nje ino)
+    bal(n)
+    bal(mag(ino))
+    buy 0

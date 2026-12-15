@@ -1,0 +1,7 @@
+# 按值包含自己：大小算不出来，必须报错（指针字段才是正确写法）
+isa Node:
+    isa Node x
+    ino v
+
+ino main():
+    buy 0

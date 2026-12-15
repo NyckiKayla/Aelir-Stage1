@@ -1,0 +1,39 @@
+# 位域：uhl x: 3 / ino y: 20，按 C 的存储单元规则排布，
+# 普通字段接在位域后面时从下一个字节开始（和 clang 一致）。
+isa F1:
+    uhl a: 3
+    uhl b: 5
+
+isa F2:
+    uhl a: 3
+    uhl b: 5
+    ino c: 20
+
+isa F3:
+    uhl a: 3
+    ino b
+
+isa F4:
+    ino x: 20
+    uhl y
+
+ino main():
+    bal(mag(F1))
+    bal(mag(F2))
+    bal(mag(F3))
+    bal(mag(F4))
+    isa F2 f
+    f.a = 5
+    f.b = 31
+    f.c = -3
+    bal(f.a)
+    bal(f.b)
+    bal(f.c)
+    f.c = 123456
+    bal(f.c)
+    isa F4 g
+    g.x = 1234
+    g.y = 7
+    bal(g.x)
+    bal(g.y)
+    buy 0

@@ -1,0 +1,4 @@
+uti "broken_lib.ael"
+
+ino main():
+    buy 0

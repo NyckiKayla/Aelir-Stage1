@@ -1,0 +1,22 @@
+# 通过 nga 外部符号写文件：stage1 代码生成的最小验证
+nga ino open(uhl*, ino, ino)
+nga ino write(ino, uhl*, ino)
+nga ino close(ino)
+
+ino main():
+    uhl path[64]
+    uhl buf[64]
+    ino fd
+    ino n
+    imi(&path, "/tmp/aelir_out.txt")
+    imi(&buf, "mov rax, ")
+    fak(&buf, 42)
+    hla(&buf, "\n")
+    n = bud(&buf)
+    ngi:
+        fd = open(&path, 1537, 438)
+        write(fd, &buf, n)
+        close(fd)
+    bha(&buf)
+    bal(n)
+    buy 0

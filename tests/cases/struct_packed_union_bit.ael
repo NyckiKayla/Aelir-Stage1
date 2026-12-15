@@ -1,0 +1,74 @@
+# packed 联合体里的位域：GCC 不按成员的存储单元算大小，而是每个位域自己
+# 只占「位数凑够的整字节」——ino:33 报 5，三个 ino:10 报 2，uhl:5+5 报 1。
+pac nhl A:
+    uhl a: 8
+pac nhl B:
+    uhl a: 8
+    ino b: 10
+pac nhl C:
+    ino b: 10
+pac nhl D:
+    ino b: 10
+    ino c: 10
+pac nhl E:
+    ino b: 10
+    ino c: 10
+    ino d: 10
+pac nhl F:
+    fus b: 16
+pac nhl G:
+    ino b: 32
+pac nhl H:
+    uhl a: 3
+    fus b: 9
+pac nhl I:
+    ino b: 1
+pac nhl J:
+    uhl a: 8
+    ino b: 33
+pac nhl K:
+    ino b: 33
+pac nhl V5:
+    uhl a: 5
+    uhl b: 5
+pac isa S:
+    uhl x
+    isa K k
+    uhl y
+
+ino main():
+    bal(mag(A))
+    bal(mag(B))
+    bal(mag(C))
+    bal(mag(D))
+    bal(mag(E))
+    bal(mag(F))
+    bal(mag(G))
+    bal(mag(H))
+    bal(mag(I))
+    bal(mag(J))
+    bal(mag(K))
+    bal(mag(V5))
+    isa K k
+    k.b = 4294967295
+    bal(k.b)
+    isa G g
+    g.b = 1000000
+    bal(g.b)
+    isa H h
+    h.a = 0
+    h.b = -200
+    bal(h.b)
+    bal(h.a)
+    isa E e
+    e.d = 511
+    bal(e.d)
+    isa V5 v5
+    v5.b = 9
+    bal(v5.a)
+    bal(v5.b)
+    isa S s
+    bal(mag(S))
+    bal(&s.k - &s)
+    bal(&s.y - &s)
+    buy 0

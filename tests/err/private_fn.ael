@@ -1,0 +1,5 @@
+uti "../lib/priv_fn.ael"
+
+ino main():
+    bal(helper())
+    buy 0

@@ -1,0 +1,7 @@
+# 拼错函数名
+ino helper(ino x):
+    buy x
+
+ino main():
+    bal(helpr(1))
+    buy 0

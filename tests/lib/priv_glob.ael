@@ -1,0 +1,6 @@
+# fih 私有全局：只有本文件能用
+fih ino secret
+
+ino priv_glob_pub():
+    secret = 42
+    buy secret

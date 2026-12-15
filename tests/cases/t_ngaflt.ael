@@ -1,0 +1,17 @@
+# extern 浮点（阶段 Z1）：nga 声明的 C 函数按 SysV 把 nta 实参送进 xmm0..7，
+# 返回值从 xmm0 取回位型；自家函数仍然用整数寄存器传位型（两条路互不影响）
+nga nta sqrt(nta)
+nga nta pow(nta, nta)
+nga nta fmod(nta, nta)
+nga nta scalbn(nta, ino)
+
+nta half(nta v):
+    buy hlukanisa(v, guqula(2))
+
+ino main():
+    fra(sqrt(guqula(9)))
+    fra(pow(guqula(2), guqula(10)))
+    fra(fmod(guqula(7), guqula(3)))
+    fra(scalbn(guqula(3), 4))
+    fra(half(guqula(9)))
+    buy 0

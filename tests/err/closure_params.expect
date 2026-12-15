@@ -1,0 +1,4 @@
+stage1：tests/err/closure_params.ael：第 2 行 第 52 列
+    又是 6 个形参的上限。嵌套函数别当大函数写，我亲爱的。
+      ino many(ino a, ino b, ino c, ino d, ino e, ino f, ino g):
+                                                         ^^^

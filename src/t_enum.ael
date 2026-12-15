@@ -1,0 +1,17 @@
+qoq k:
+    ka
+    kb = 5
+
+isa lin:
+    ino beg
+    ino len
+
+isa lin lns[8]
+
+ino main():
+    lns[2].beg = 7
+    lns[2].len = 9
+    bal(lns[2].beg)
+    bal(ka)
+    bal(kb)
+    buy 0

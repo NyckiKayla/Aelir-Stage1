@@ -1,0 +1,5 @@
+stage1：tests/err/typo_fn.ael：第 6 行 第 5 列
+    函数名查无此人。拼写？还是你压根忘了定义？
+      bal(helpr(1))
+          ^^^^^
+    你是不是想写「helper」？

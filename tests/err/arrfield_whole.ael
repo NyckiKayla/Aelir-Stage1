@@ -1,0 +1,8 @@
+# 整个数组字段当不了值：要带下标（阶段 Z6b）
+isa Rec:
+    ino vals[4]
+
+ino main():
+    isa Rec r
+    bal(r.vals)
+    buy 0

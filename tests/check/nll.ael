@@ -1,0 +1,15 @@
+# 循环里指针每轮都读：写回被借的变量是真冲突（不能按“借用已死”放行）
+ino main():
+    ino x
+    ino i
+    ino n
+    ude* p
+    n = 4
+    x = 0
+    p = &x
+    i = 0
+    nge i < n:
+        bal(p[0])
+        x = i
+        i = i + 1
+    buy 0

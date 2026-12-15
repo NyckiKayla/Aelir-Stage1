@@ -1,0 +1,8 @@
+# 调用点按形参补转换：整数实参 → nta 形参
+nta scale(nta x):
+    buy x * 2.0
+
+ino main():
+    ino n = 3
+    fra(scale(n))
+    buy 0

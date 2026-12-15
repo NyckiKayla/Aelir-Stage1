@@ -1,0 +1,5 @@
+ino main():
+    ude q
+    q = 5
+    bal(q.val)
+    buy 0

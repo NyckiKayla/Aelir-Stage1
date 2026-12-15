@@ -1,0 +1,31 @@
+# 全局结构体标量（isa T ga，不再要求写 isa T[1] ga）和指针数组字段。
+isa node:
+    uhl tag
+    ino val
+
+isa table:
+    uhl n
+    isa node* slot[4]
+
+isa node ga
+isa table gt
+
+ino main():
+    ga.tag = 31
+    ga.val = 33
+    bal(ga.tag)
+    bal(ga.val)
+    isa node a
+    isa node b
+    a.tag = 11
+    a.val = 22
+    b.tag = 33
+    b.val = 44
+    gt.n = 2
+    gt.slot[0] = &a
+    gt.slot[1] = &b
+    bal(gt.n)
+    bal(gt.slot[0].tag)
+    bal(gt.slot[1].val)
+    bal(mag(table))
+    buy 0

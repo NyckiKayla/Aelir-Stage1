@@ -1,0 +1,15 @@
+# 结构体返回：调用方给缓冲，r10 传指针
+isa node:
+    ino v
+
+isa node mk(ino q):
+    isa node t
+    t.v = q
+    buy t
+
+ino main():
+    isa node y
+    y = mk(7)
+    bal(y.v)
+    bal(mk(9).v)
+    buy 0

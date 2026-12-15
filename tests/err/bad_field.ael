@@ -1,0 +1,9 @@
+isa po:
+    ino x
+    ino y
+
+ino main():
+    isa po p
+    p.x = 3
+    bal(p.z)
+    buy 0

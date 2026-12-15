@@ -1,0 +1,4 @@
+stage1：tests/err/undef_var.ael：第 3 行 第 5 列
+    查无此名。你是不是又打错字了，嗯？
+      bal(nope)
+          ^^^^

@@ -1,0 +1,17 @@
+# 赋值后一行以 * 开头的解引用赋值（以前会被当成乘法，接上一行）
+ino main():
+    ude x
+    ude y
+    ude* px
+    ude* py
+    ude t
+    x = 11
+    y = 22
+    px = &x
+    py = &y
+    t = *px
+    *px = *py
+    *py = t
+    bal(x)
+    bal(y)
+    buy 0

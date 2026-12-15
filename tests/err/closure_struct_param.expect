@@ -1,0 +1,4 @@
+stage1：tests/err/closure_struct_param.ael：第 5 行 第 10 列
+    闭包形参不能是结构体。传指针请走 ude，亲爱的。
+      ino take(isa pt p):
+               ^^^

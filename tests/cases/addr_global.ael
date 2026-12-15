@@ -1,0 +1,44 @@
+# 取标量全局变量地址：&g 要取变量槽的地址（lea 符号），不能把 g 里的值当地址。
+# 以前 ude 标量全局写 &g，--check / 编译都放行，一解引用就 SIGSEGV；
+# 当时的绕法是把标量改成单元素数组、取 &g[0]（对照分支一直正常）。
+ude gu
+ino gi
+ude ga[1]
+
+ino writev(ude* q, ude v):
+    *q = v
+    buy 0
+
+ino main():
+    ude* p
+    ude v
+    ino* pi
+    ino vi
+
+    # ude 标量全局：取址 → 解引用读 → 解引用写回
+    gu = 42
+    p = &gu
+    v = *p
+    bal(v)
+    *p = 77
+    bal(gu)
+
+    # ino 标量全局：同一条路
+    gi = 9
+    pi = &gi
+    vi = *pi
+    bal(vi)
+    *pi = 31
+    bal(gi)
+
+    # 对照：全局数组元素取址（单元素数组 workaround 的写法）
+    ga[0] = 44
+    p = &ga[0]
+    bal(*p)
+    *p = 55
+    bal(ga[0])
+
+    # 标量全局的地址可以传给函数，在函数侧解引用写回
+    writev(&gu, 88)
+    bal(gu)
+    buy 0

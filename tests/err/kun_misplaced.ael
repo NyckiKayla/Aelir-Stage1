@@ -1,0 +1,8 @@
+# uma 支和 kun 之间插了一条同缩进的语句：kun 配不上，必须报错
+ino main():
+    uma 1 == 1:
+        bal(1)
+    bal(2)
+    kun:
+        bal(3)
+    buy 0

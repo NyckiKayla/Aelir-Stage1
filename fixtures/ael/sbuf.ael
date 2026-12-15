@@ -1,0 +1,14 @@
+ino main():
+    uhl b[64]
+    uhl c[32]
+    b[0] = 65
+    b[1] = 66
+    b[2] = 0
+    bha(&b)
+    hla(&b, "CD")
+    bha(&b)
+    bal(bud(&b))
+    imi(&c, "zulu")
+    bha(&c)
+    bal(c[1])
+    buy 0

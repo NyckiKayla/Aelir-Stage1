@@ -1,0 +1,21 @@
+# 全局结构体要按真实大小分配：以前只给 8 字节，第二个成员起全越界。
+isa GS:
+    ude head
+    ude nums[8]
+    ude tail[5]
+
+isa GS gs
+
+ino main():
+    gs.head = 1
+    gs.nums[0] = 11
+    gs.nums[1] = 22
+    gs.nums[7] = 77
+    gs.tail[0] = 100
+    gs.tail[4] = 104
+    bal(gs.head == 1)
+    bal(gs.nums[1] == 22)
+    bal(gs.nums[7] == 77)
+    bal(gs.tail[4] == 104)
+    bal(gs.nums[7] - gs.nums[0] == 66)
+    buy 0

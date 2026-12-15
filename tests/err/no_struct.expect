@@ -1,0 +1,4 @@
+stage1：tests/err/no_struct.ael：第 2 行 第 5 列
+    没这个类型。前面少了 isa …: 或者 nhl …: ？
+      isa point p
+          ^^^^^

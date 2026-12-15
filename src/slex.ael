@@ -1,0 +1,113 @@
+# s1/slex.ael —— 系统域词表（四字母 / 五字母）
+#
+#   与 lex.ael 分家：lex.ael 只管三字母（关键字/内建/硬件原语），本文件只管
+#   系统域的四五字母名（内核态翻译用）。两边编码相同，互不覆盖。
+#
+#   用法：uti "s1/slex.ael"
+#   plu(w) 返回 语源*10+类别；不在表里返回 0。
+#
+#   词条格式：名字 + 语源 + 类别，空格分隔。名字只许小写字母，长度 4~5。
+#   语源：0 祖鲁，1 拉丁，2 待补
+#   类别：1 类型  2 语句/动作  3 模块/外部  6 硬件原语
+#
+#   规矩：根只取祖鲁或拉丁，不许英文单词、不许 C 风格缩写；长度优先 4，
+#   不够才上 5；同一块概念只许登记一次，别为凑短名硬拆。
+#
+#   第一批（vm 那片）25 条已在表里。第二批（锁与 witness，Step 30 / R1）见文末。
+#
+#   第二批对照（Aelir 名 ← FreeBSD 名 / 语义）：
+#     clau  ← struct mtx                 （拉丁 clavis，钥匙）
+#     bini  ← struct sx                  （拉丁 bini，成对）
+#     libra ← struct rwlock              （拉丁 libra，天平）
+#     arbi  ← struct witness             （拉丁 arbiter，见证人）
+#     nota  ← struct lock_instance       （拉丁 nota，记号）
+#     mani  ← struct lock_list_entry     （拉丁 manus，一把）
+#     quie  ← sleepq 桶                  （拉丁 quies，安歇）
+#     nomi  ← lo_name / lc_name          （拉丁 nomen，名字）
+#     datu  ← lo_data                    （拉丁 datum，给定物）
+#     redi  ← lo_data 里的递归计数        （拉丁 redire，回来）
+#     lini  ← li_line                    （拉丁 linea，行）
+#     fons  ← li_file                    （拉丁 fons，源头）
+#     heru  ← 锁字里的持有者              （拉丁 herus，主人）
+#     novo  ← init                       （拉丁 novus，新）
+#     pere  ← destroy                    （拉丁 perire，消亡）
+#     tene  ← lock / acquire             （拉丁 tenere，握住）
+#     laxe  ← unlock / release           （拉丁 laxare，松开）
+#     tenta ← trylock                    （拉丁 tentare，试探）
+#     parti ← shared lock                （拉丁 partire，分摊）
+#     solu  ← exclusive lock             （拉丁 solus，独自）
+#     afir  ← assert / KASSERT           （拉丁 affirmare，断言）
+#     ordi  ← 顺序检查                    （拉丁 ordo，次序）
+#     inve  ← 顺序反转                    （拉丁 invertere，翻转）
+#     grad  ← 顺序定义（rank / order）    （拉丁 gradus，台阶）
+#     monu  ← warn                       （拉丁 monere，告诫）
+#     capa  ← 容量上限                    （拉丁 capax，容量）
+#     sopo  ← sleep / sleepq_wait         （拉丁 sopor，沉睡）
+#     exci  ← wakeup                     （拉丁 excitare，唤醒）
+#
+#   第三批（内核翻译的量与位置）。取法照拉丁语取词首四字母的约定：
+#     mens  ← 字节长度 / size      （拉丁 mensura，量度）
+#     modu  ← 保护位模式 / prot    （拉丁 modus，方式；第二批已有）
+#     basi  ← 基址 / base          （拉丁 basis，基座）
+#     loca  ← 地址 / addr          （拉丁 locus，地方）
+#     prim  ← 首个标志 / first     （拉丁 primus，第一）
+#     repe  ← 命中标志 / found     （拉丁 reperire，找到）
+#     ordo  ← 伙伴阶 / order       （拉丁 ordo，次序；第一批已有）
+#     plen  ← 装满标志 / full      （拉丁 plenus，满）
+#     tace  ← 静默标志 / quiet     （拉丁 tacere，沉默）
+#     salt  ← 跳过标志 / skip      （拉丁 saltus，跳）
+#     meta  ← 内核结尾 / kernend   （拉丁 meta，界标）
+#     ianu  ← I/O 口 / port        （拉丁 ianua，门）
+#     minu  ← FreeBSD atop()，地址折页号（拉丁 minuere，减少；已有）
+#     augm  ← FreeBSD ptoa()，页号折地址（拉丁 augere，增大；已有）
+#
+#   第四批（把内核里自造的英文缩写换成词根；tabu/limi/mapp 用表内已有的）：
+#     （内核入口名 kmain 是工具链保留名，跟 main 一样，不进词表）
+#     clam  ← panic 打印 / kpan    （拉丁 clamare，喊）
+#     spat  ← 打印制表符 / ptab    （拉丁 spatium，间隔）
+#     cela  ← 暂存函数地址 / dubs  （拉丁 cella，储藏格）
+#     sign  ← 描述符 / lidt·lgdt   （拉丁 signum，标记）
+#     bina  ← 两位十六进制 / gdhex （拉丁 bina，成双）
+#     arca  ← 帧基址·IST 基 / frbp·istb（拉丁 arca，箱框）
+#     area  ← IST 栈区 / istk      （拉丁 area，空地）
+#     sedes ← TSS 基址 / tssb      （拉丁 sedes，座位）
+#     nunt  ← 陷阱名表打印机 / tmsg（拉丁 nuntius，传信者）
+#     fund  ← GDT 基址 / gdtb      （拉丁 fundus，底）
+#     titu  ← lgdt 描述符 / gdtr   （拉丁 titulus，标记牌）
+#     radix ← IST 栈基址 / istb    （拉丁 radix，根底）
+#     gdt   ← GDT 槽数组 / gdtw    （三字母：CPU 结构名，原生可用）
+#
+#   第三批（内核翻译用到的量与位置，全为祖鲁/拉丁，无一英文词）：
+#     mens  ← 字节长度 / size            （拉丁 mensura，量度）
+#     modu  ← 保护位模式 / prot          （拉丁 modus，方式）
+#     basi  ← 基址 / base                （拉丁 basis，基座）
+#     loca  ← 地址 / addr                （拉丁 locus，地方）
+#     prim  ← 首个标志 / first           （拉丁 primus，第一）
+#     repe  ← 命中标志 / found           （拉丁 reperire，找到）
+#     ordo  ← 伙伴阶 / vm_page order     （拉丁 ordo，次序）
+#     plen  ← 装满标志 / full            （拉丁 plenus，满）
+#     tace  ← 静默标志 / quiet           （拉丁 tacere，沉默）
+#     salt  ← 跳过标志 / skip            （拉丁 saltus，跳）
+#     meta  ← 内核结尾 / kernend         （拉丁 meta，界标）
+#     ianu  ← I/O 口 / port              （拉丁 ianua，门）
+#     inani ← FreeBSD atop()，地址折页号 （祖鲁 inani，数目）
+#     inda  ← FreeBSD ptoa()，页号折地址 （祖鲁 indawo，地方）
+
+ino plu(uhl* w):
+    ino i
+    ino j
+    uhl* t
+    t = "pagi16 tabu16 mapp12 vacu16 culp12 nexu12 ordo12 filu12 oper12 sera12 stru12 limi12 radi12 fict16 sord12 occu12 tene12 figi12 acti16 lava16 iner16 domi16 segm16 nume16 stat16 solv12 demit12 promo12 fing12 paro12 redd12 novo12 purgo12 fini12 exci12 libe12 usus16 mema16 lacu16 regi12 ordi12 indx12 cens12 quae12 maxi12 ampi12 scin12 fudi12 modu12 perm12 dors12 impo12 augm12 minu12 clau11 bini11 libra11 arbi11 nota11 mani11 quie11 nomi11 datu11 lini11 fons11 redi11 pere12 tenta12 laxe12 parti12 solu12 heru12 afir12 inve12 grad12 monu12 capa12 sopo12 taba01 bala01 mens11 loca11 basi11 prim11 repe11 plen11 tace11 salt11 meta11 ianu11 clam11 spat11 cela11 sign11 bina11 arca11 area11 sedes11 nunt11 fund11 titu11 radix11"
+    i = 0
+    nge t[i] != 0:
+        j = 0
+        nge w[j] != 0 && w[j] == t[i + j]:
+            j = j + 1
+        uma w[j] == 0:
+            uma t[i + j] >= 48 && t[i + j] <= 50:
+                buy (t[i + j] - 48) * 10 + (t[i + j + 1] - 48)
+        nge t[i] != 32 && t[i] != 0:
+            i = i + 1
+        uma t[i] == 32:
+            i = i + 1
+    buy 0

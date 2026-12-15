@@ -1,0 +1,29 @@
+isa Buf:
+    ino n
+    uhl* fb
+
+ino put1(isa Buf* p):
+    p.fb[0] = 65
+    p.fb[1] = 66
+
+ino main():
+    isa Buf b
+    isa Buf arr[1]
+    b.n = 3
+    b.fb = akha(16)
+    b.fb[0] = 72
+    b.fb[1] = 105
+    nud(b.fb[0])
+    nud(b.fb[1])
+    bha("\n")
+    put1(&b)
+    nud(b.fb[0])
+    nud(b.fb[1])
+    bha("\n")
+    arr[0].fb = akha(8)
+    arr[0].fb[0] = 65
+    arr[0].fb[1] = 66
+    nud(arr[0].fb[0])
+    nud(arr[0].fb[1])
+    bha("\n")
+    buy 0

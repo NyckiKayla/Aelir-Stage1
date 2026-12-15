@@ -1,0 +1,15 @@
+# 分支敏感：一条路径上 p 是 akha，另一条路径上还是 0
+ino pick(ino n):
+    ude* p
+    ino a[2]
+    a[0] = 1
+    a[1] = 2
+    p = 0
+    uma n == 1:
+        p = akha(8)
+    bal(p[0])
+    buy 0
+
+ino main():
+    bal(pick(1))
+    buy 0

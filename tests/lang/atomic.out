@@ -1,0 +1,15 @@
+add 15
+
+sub 12
+
+swap 42
+
+cas 成功 99
+
+cas 失败 99
+
+load 99
+
+hln xadd 109
+
+hln bytes ok

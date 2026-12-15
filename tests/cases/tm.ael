@@ -1,0 +1,168 @@
+# 图灵机解释器：纸带放在 akha 堆上，两头不够就翻倍
+#
+# 这个程序本身就是“图灵完备”的证据：它模拟任意图灵机。
+#   * 无界循环 ngi / nge + 条件 uma + 可增长的堆存储 akha —— 三样齐了
+#   * 纸带是全局 ude* 指针，每格 8 字节；左边留余量，越界就 2 倍扩容整块搬
+#   * 转移表 TBL：每 (状态, 符号) 三格 = 新状态 / 写入符号 / 移动（1 右，-1 左）
+#     新状态 -1 表示停机
+
+ino TBL[256]
+ino nsym
+ino thd
+ino tcap
+ino tst
+ino tsteps
+ino tlo
+ino thi
+ude* tape
+
+ino tnew(ino n):
+    ino i
+    tape = 0
+    nge tape == 0:
+        ngi: tape = akha(n * 8)
+    tcap = n
+    thd = n / 2
+    tlo = thd
+    thi = thd
+    tst = 0
+    tsteps = 0
+    i = 0
+    nge i < 256:
+        TBL[i] = 0
+        i = i + 1
+    buy 0
+
+ino trow(ino st, ino c, ino ns, ino wr, ino mv):
+    ino i
+    i = (st * nsym + c) * 3
+    TBL[i] = ns
+    TBL[i + 1] = wr
+    TBL[i + 2] = mv
+    buy 0
+
+# 右边不够就翻倍
+ino tgrow_r():
+    ino n2
+    ino i
+    ude* np
+    n2 = tcap * 2
+    np = 0
+    nge np == 0:
+        ngi: np = akha(n2 * 8)
+    i = 0
+    nge i < tcap:
+        np[i] = tape[i]
+        i = i + 1
+    tape = np
+    tcap = n2
+    buy 0
+
+# 左边不够：把整条纸带往右挪 tcap 格，头也跟着挪
+ino tgrow_l():
+    ino n2
+    ino i
+    ino sh
+    ude* np
+    n2 = tcap * 2
+    sh = tcap
+    np = 0
+    nge np == 0:
+        ngi: np = akha(n2 * 8)
+    i = 0
+    nge i < tcap:
+        np[i + sh] = tape[i]
+        i = i + 1
+    tape = np
+    thd = thd + sh
+    tcap = n2
+    buy 0
+
+# 跑机器（最多 limit 步）
+ino trun(ino limit):
+    ino i
+    ino c
+    nge 1:
+        uma tst < 0 || tsteps >= limit:
+            phu
+        uma thd >= tcap:
+            tgrow_r()
+        uma thd < 0:
+            tgrow_l()
+        c = tape[thd]
+        i = (tst * nsym + c) * 3
+        tape[thd] = TBL[i + 1]
+        uma TBL[i + 2] > 0:
+            thd = thd + 1
+        kun:
+            thd = thd - 1
+        uma thd < tlo:
+            tlo = thd
+        uma thd > thi:
+            thi = thd
+        tst = TBL[i]
+        tsteps = tsteps + 1
+    buy 0
+
+# 把访问过的纸带打印成一行
+ino tshow():
+    ino i
+    uma tst >= 0:
+        bha("[还没停机] ")
+    i = tlo
+    nge i <= thi:
+        uma tape[i] < 2:
+            nud(tape[i])
+        i = i + 1
+    bha("\n")
+    buy 0
+
+# 三状态忙海狸：13 步，写出 6 个 1
+ino bb():
+    nsym = 2
+    tnew(64)
+    trow(0, 0, 1, 1, 1)
+    trow(0, 1, 2, 1, 0 - 1)
+    trow(1, 0, 0, 1, 0 - 1)
+    trow(1, 1, 1, 1, 1)
+    trow(2, 0, 1, 1, 0 - 1)
+    trow(2, 1, 0 - 1, 1, 1)
+    trun(1000)
+    bha("忙海狸：")
+    tshow()
+    bha("步数 ")
+    nud(tsteps)
+    bha("\n")
+    buy 0
+
+# 二进制加一：把 0111（7）变成 1000（8），符号 2 当空白
+ino inc():
+    nsym = 3
+    tnew(64)
+    thd = tcap / 2
+    tape[thd] = 0
+    tape[thd + 1] = 1
+    tape[thd + 2] = 1
+    tape[thd + 3] = 1
+    tape[thd + 4] = 2
+    tlo = thd
+    thi = thd + 4
+    # 状态 0：往右找空白；状态 1：把进位往左推
+    trow(0, 0, 0, 0, 1)
+    trow(0, 1, 0, 1, 1)
+    trow(0, 2, 1, 2, 0 - 1)
+    trow(1, 0, 0 - 1, 1, 1)
+    trow(1, 1, 1, 0, 0 - 1)
+    trow(1, 2, 0 - 1, 1, 1)
+    trun(1000)
+    bha("二进制 +1 前：0111 后：")
+    tshow()
+    bha("步数 ")
+    nud(tsteps)
+    bha("\n")
+    buy 0
+
+ino main():
+    bb()
+    inc()
+    buy 0

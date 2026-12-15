@@ -1,0 +1,5 @@
+fih ino helper():
+    buy 2
+
+ino f2():
+    buy helper()

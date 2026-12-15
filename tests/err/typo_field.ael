@@ -1,0 +1,9 @@
+# 拼错字段名：应该提示「你是不是想写「beta」？」
+isa pt:
+    ino alpha
+    ino beta
+
+ino main():
+    isa pt p
+    p.btea = 1
+    buy 0

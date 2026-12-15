@@ -1,0 +1,6 @@
+ino add(ino a, ino b):
+    buy a + b
+
+ino main():
+    bal(add(1, 2, 3))
+    buy 0

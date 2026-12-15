@@ -1,0 +1,5 @@
+stage1：tests/err/typo_type.ael：第 6 行 第 5 列
+    结构体名不认识。检查一下 isa / nhl 那行有没有写。
+      isa pot p
+          ^^^
+    你是不是想写「pt」？

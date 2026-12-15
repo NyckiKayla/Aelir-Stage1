@@ -1,0 +1,164 @@
+# 可增长的字节缓冲（末尾永远留一个 0，可以直接当字符串用）
+#
+#   uti "s1/lib/buf.ael"
+#
+#   isa buf b            # 结构体：p 数据 / n 已用字节 / c 容量
+#   bini(&b, 64)         初始化（容量至少 32）
+#   bap(&b, c)           追加一个字节
+#   bas(&b, 串)          追加一个字节串
+#   bai(&b, v)           追加十进制整数（负数带 -）
+#   bax(&b, v)           追加十六进制（小写、不带前缀）
+#   bze(&b)              清空（保留容量）
+#   bst(&b)              取字符串视图（就是 p，末尾有 0）
+#   bud(bst(&b))         长度（内建的 bud 就是 strlen）
+#
+# 增长用内建的 khu（就地长，必要时搬家并返回新指针），所以不用手写「另开一块 + 拷」。
+
+isa buf:
+    uhl* p
+    ino n
+    ino c
+
+ino bini(isa buf* b, ino cap):
+    uma cap < 32:
+        cap = 32
+    b.p = akha(cap)
+    b.n = 0
+    b.c = cap
+    bek(b.p, 0, 0)
+    buy 0
+
+# 保证还能再写 need 字节（外加结尾那个 0）
+ino bgro(isa buf* b, ino need):
+    ino nc
+    uma b.n + need + 1 <= b.c:
+        buy 0
+    nc = b.c
+    nge nc < b.n + need + 1:
+        nc = nc * 2
+    b.p = khu(b.p, nc)
+    b.c = nc
+    buy 0
+
+ino bap(isa buf* b, ino c):
+    bgro(b, 1)
+    bek(b.p, b.n, c)
+    b.n = b.n + 1
+    bek(b.p, b.n, 0)
+    buy 0
+
+ino bas(isa buf* b, uhl* s):
+    ino i
+    ino l
+    l = bud(s)
+    bgro(b, l)
+    i = 0
+    nge i < l:
+        bek(b.p, b.n, khi(s, i))
+        b.n = b.n + 1
+        i = i + 1
+    bek(b.p, b.n, 0)
+    buy 0
+
+ino bai(isa buf* b, ino v):
+    uhl t[32]
+    ino i
+    ino j
+    ino neg
+    uma v < 0:
+        neg = 1
+        v = 0 - v
+    i = 0
+    uma v == 0:
+        bap(b, 48)
+        buy 0
+    nge v > 0:
+        bek(&t, i, 48 + v % 10)
+        i = i + 1
+        v = v / 10
+    uma neg == 1:
+        bap(b, 45)
+    j = i - 1
+    nge j >= 0:
+        bap(b, khi(&t, j))
+        j = j - 1
+    buy 0
+
+ino bax(isa buf* b, ino v):
+    ino i
+    ino d
+    uma v == 0:
+        bap(b, 48)
+        buy 0
+    uma v < 0:
+        bap(b, 45)
+        v = 0 - v
+    i = 60
+    nge i >= 0:
+        uma (v / pot2(i)) % 16 != 0 || i == 0:
+            phu
+        i = i - 4
+    nge i >= 0:
+        d = (v / pot2(i)) % 16
+        uma d < 10:
+            bap(b, 48 + d)
+        kun:
+            bap(b, 87 + d)
+        i = i - 4
+    buy 0
+
+ino pot2(ino k):
+    ino r
+    ino i
+    r = 1
+    i = 0
+    nge i < k:
+        r = r * 2
+        i = i + 1
+    buy r
+
+ino bze(isa buf* b):
+    b.n = 0
+    bek(b.p, 0, 0)
+    buy 0
+
+uhl* bst(isa buf* b):
+    buy b.p
+
+# 比较两个缓冲的内容（按字节，短的算小；相等 = 0，a<b = -1，a>b = 1）
+ino bcp(isa buf* a, isa buf* b):
+    ino i
+    ino n
+    n = a.n
+    uma b.n < n:
+        n = b.n
+    i = 0
+    nge i < n:
+        uma a.p[i] < b.p[i]:
+            buy 0 - 1
+        uma a.p[i] > b.p[i]:
+            buy 1
+        i = i + 1
+    uma a.n == b.n:
+        buy 0
+    uma a.n < b.n:
+        buy 0 - 1
+    buy 1
+
+# 和 C 字符串比较（末尾 0 结尾那种）
+ino bcs(isa buf* a, uhl* s):
+    ino i
+    ino n
+    n = bud(s)
+    uma a.n < n:
+        buy 0 - 1
+    uma a.n > n:
+        buy 1
+    i = 0
+    nge i < n:
+        uma a.p[i] < khi(s, i):
+            buy 0 - 1
+        uma a.p[i] > khi(s, i):
+            buy 1
+        i = i + 1
+    buy 0

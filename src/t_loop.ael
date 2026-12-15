@@ -1,0 +1,16 @@
+ino a[4]
+ino i
+ino sum
+
+ino main():
+    i = 0
+    nge i < 4:
+        a[i] = i * 2
+        i = i + 1
+    sum = 0
+    i = 0
+    nge i < 4:
+        sum = sum + a[i]
+        i = i + 1
+    bal(sum)
+    buy 0

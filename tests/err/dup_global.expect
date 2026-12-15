@@ -1,0 +1,4 @@
+stage1：tests/err/dup_global.ael：第 2 行 第 5 列
+    同一个名字你已经用过了。重名？她不会同时扮两个角色。
+      ino g1
+          ^^

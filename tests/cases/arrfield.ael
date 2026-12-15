@@ -1,0 +1,89 @@
+# 结构体里的数组字段（阶段 Z6b）：isa T xs[N] / ino xs[N] / uhl xs[N]
+#   以前只给“指针字段 + 下标”这条绕路，现在字段本身就能是数组
+isa Pt:
+    ino x
+    ino y
+
+isa Rec:
+    ino n
+    uhl tag[8]
+    ino vals[4]
+    isa Pt pts[3]
+
+isa Rec* grec
+
+ino sumpt(isa Pt* p, ino cnt):
+    ino i
+    ino s
+    s = 0
+    i = 0
+    nge i < cnt:
+        s = s + p[i].x + p[i].y
+        i = i + 1
+    buy s
+
+ino main():
+    isa Rec r
+    isa Rec c
+    isa Rec* p
+    ino i
+
+    # 1) 标量数组字段：写、读、当循环里的数组用
+    r.n = 4
+    i = 0
+    nge i < 4:
+        r.vals[i] = i * 10
+        i = i + 1
+    bal(r.vals[0] + r.vals[3])
+    bha("\n")
+
+    # 2) uhl 数组字段：按元素宽度写，不踩邻居
+    r.vals[0] = 30
+    r.vals[1] = 40
+    r.tag[0] = 65
+    r.tag[1] = 66
+    r.tag[7] = 70
+    bal(r.vals[0] + r.vals[1])
+    bha("\n")
+    bal(r.tag[0] + r.tag[1] + r.tag[7])
+    bha("\n")
+
+    # 3) 结构体数组字段：点下去、整块传出去
+    i = 0
+    nge i < 3:
+        r.pts[i].x = i
+        r.pts[i].y = i * 10
+        i = i + 1
+    bal(r.pts[2].y)
+    bha("\n")
+    bal(sumpt(&r.pts[0], 3))
+    bha("\n")
+
+    # 4) 按值整体复制：数组字段一起跟过去，改了互不影响
+    c = r
+    bal(c.pts[1].x + c.pts[1].y)
+    bha("\n")
+    c.pts[1].x = 99
+    bal(r.pts[1].x)
+    bha("\n")
+
+    # 5) 堆上的结构体：字段数组照旧
+    p = akha Rec
+    p.n = 2
+    p.tag[0] = 71
+    p.pts[0].x = 7
+    p.pts[1].y = 8
+    bal(p.tag[0] + p.pts[0].x + p.pts[1].y)
+    bha("\n")
+
+    # 6) 全局结构体指针（调用点先 load 出指针）
+    grec = akha Rec
+    grec.pts[2].x = 12
+    grec.vals[3] = 13
+    bal(grec.pts[2].x + grec.vals[3])
+    bha("\n")
+
+    # 7) 布局：n(8) + tag[8](8) + vals[4](32) + pts[3]×16(48)
+    bal(mag(Rec))
+    bha("\n")
+    buy 0

@@ -1,0 +1,23 @@
+ino main():
+    ino i
+    ino n
+    n = 0
+    enz:
+        n = n + 1
+    nge n < 5:
+    bal(n)
+    shi n:
+        ica 5:
+            bal(50)
+        ica 7:
+            bal(70)
+        cet:
+            bal(0)
+    @top:
+    i = 1
+    uma i == 1:
+        ham @done
+    bal(999)
+    @done:
+    bal(42)
+    buy 0

@@ -1,0 +1,15 @@
+ino add(ino a, ino b):
+    buy a + b
+
+ino main():
+    ino x = 7
+    ino y = add(x, 5)
+    ino n = 0
+    nge n < 3:
+        bal(y)
+        n = n + 1
+    uma y > 10:
+        bal(999)
+    kun:
+        bal(-1)
+    buy 0

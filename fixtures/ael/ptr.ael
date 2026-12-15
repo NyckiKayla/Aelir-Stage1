@@ -1,0 +1,8 @@
+ino main():
+    ino x = 7
+    ino y = 0
+    ngi:
+        ino* p = &x
+        y = *p
+    bal(y)
+    buy 0

@@ -1,0 +1,5 @@
+uti "../lib/priv_type.ael"
+
+ino main():
+    isa thing x
+    buy 0

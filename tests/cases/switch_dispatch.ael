@@ -1,0 +1,51 @@
+# 8 个 case（二分派发）与 3 个 case（线性比较）结果必须一致
+ino lin(ino v):
+    khw v:
+        khe 1:
+            buy 10
+        khe 2:
+            buy 20
+        kha:
+            buy 0
+    buy 0 - 1
+
+ino bin(ino v):
+    khw v:
+        khe 10:
+            buy 100
+        khe 20:
+            buy 200
+        khe 30:
+            buy 300
+        khe 40:
+            buy 400
+        khe 50:
+            buy 500
+        khe 60:
+            buy 600
+        khe 70:
+            buy 700
+        khe 80:
+            buy 800
+        kha:
+            buy 0
+    buy 0 - 1
+
+ino main():
+    ino i
+    ino s
+    i = 0
+    s = 0
+    nge i < 100:
+        s = s + lin(i % 4)
+        s = s + bin(i % 90)
+        i = i + 1
+    bal(s)
+    bal(bin(10))
+    bal(bin(80))
+    bal(bin(45))
+    bal(bin(-5))
+    bal(lin(1))
+    bal(lin(2))
+    bal(lin(3))
+    buy 0

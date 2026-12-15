@@ -1,0 +1,8 @@
+# 同一个名字声明两次
+nga ino g
+nga ino g
+
+ino main():
+    buy 0
+
+ino g

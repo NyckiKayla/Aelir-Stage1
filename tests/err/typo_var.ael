@@ -1,0 +1,6 @@
+# 拼错局部变量名：应该提示「你是不是想写「counter」？」
+ino main():
+    ino counter
+    counter = 5
+    bal(counr)
+    buy 0

@@ -1,0 +1,34 @@
+# 读文件 → 词法 → 求值 → 写文件（stage1 流水线雏形）
+uti "lib_expr.ael"
+
+nga ino open(uhl*, ino, ino)
+nga ino read(ino, uhl*, ino)
+nga ino write(ino, uhl*, ino)
+nga ino close(ino)
+
+ino main():
+    uhl inpath[64]
+    uhl outpath[64]
+    uhl src[128]
+    uhl out[64]
+    ino fd
+    ino n
+    ino v
+    imi(&inpath, "/tmp/aelir_expr_in.txt")
+    imi(&outpath, "/tmp/aelir_expr_out.txt")
+    ngi:
+        fd = open(&inpath, 0, 0)
+        n = read(fd, &src, 120)
+        close(fd)
+    src[n] = 0
+    v = eval_expr(&src)
+    out[0] = 0
+    fak(&out, v)
+    hla(&out, "\n")
+    n = bud(&out)
+    ngi:
+        fd = open(&outpath, 1537, 438)
+        write(fd, &out, n)
+        close(fd)
+    bal(v)
+    buy 0

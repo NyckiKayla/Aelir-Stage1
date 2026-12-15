@@ -1,0 +1,4 @@
+uti "no_such_file.ael"
+
+ino main():
+    buy 0

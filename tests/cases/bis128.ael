@@ -1,0 +1,65 @@
+# 128 位（bis）：两个 64 位肢，16 字节，运算符降级到 runtime 的肢运算
+bis gbig
+
+ino pick(bis* x, ino which):
+    ude* p
+    p = x
+    buy p[which]
+
+bis twice(bis v):
+    bis r
+    r = v + v
+    buy r
+
+ino main():
+    bis a = 5
+    bis b = 7
+    bis c
+    c = a + b
+    bal(pick(&c, 0))
+    bal(pick(&c, 1))
+    c = a * b
+    bal(pick(&c, 0))
+    c = b / a
+    bal(pick(&c, 0))
+    c = b % a
+    bal(pick(&c, 0))
+    c = -a
+    bal(pick(&c, 0))
+    bal(pick(&c, 1))
+    c = ~a
+    bal(pick(&c, 0))
+    bal(pick(&c, 1))
+    c = a << 63
+    bal(pick(&c, 0))
+    bal(pick(&c, 1))
+    c = c + c
+    bal(pick(&c, 0))
+    bal(pick(&c, 1))
+    c = c >> 63
+    bal(pick(&c, 0))
+    bal(a < b)
+    bal(a == b)
+    bal(a <= b)
+    c = twice(a)
+    bal(pick(&c, 0))
+    gbig = c
+    c = gbig + 1
+    bal(pick(&c, 0))
+    bis arr[3]
+    ude* q
+    q = &arr[0]
+    q[0] = 9
+    q[1] = 0
+    q = &arr[1]
+    q[0] = 4
+    q[1] = 0
+    c = arr[0] + arr[1]
+    bal(pick(&c, 0))
+    c = arr[0] & arr[1]
+    bal(pick(&c, 0))
+    c = arr[0] | arr[1]
+    bal(pick(&c, 0))
+    c = arr[0] ^ arr[1]
+    bal(pick(&c, 0))
+    buy 0

@@ -1,0 +1,7 @@
+# 裸机镜像夹具：没有 runtime、没有 libc，只有入口、写返回值和两条特权指令
+# 执行顺序：cli → mov eax,0x2a → hlt（hlt 停下时 rax 必须是 0x2a）
+ino kmain():
+    hln "cli"
+    hln "mov eax, 0x2a"
+    hln "hlt"
+    buy 0

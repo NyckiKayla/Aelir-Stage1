@@ -1,0 +1,12 @@
+# 两个 khe 写同一个值：后面的永远跑不到，必须报错
+ino main():
+    ino v
+    v = 1
+    khw v:
+        khe 1:
+            buy 10
+        khe 1:
+            buy 20
+        kha:
+            buy 0
+    buy 0

@@ -1,0 +1,58 @@
+# akha：堆分配（清零、16 对齐）+ GC（纯可执行链；.s/.o 链是简化分配器）
+isa Node:
+    ino val
+    isa Node* nx
+
+ino main():
+    ude* raw
+    isa Node* a
+    isa Node* b
+    isa Node* t
+    ino i
+    ino sum
+    ino cnt
+    # 1. 分配出来的内存是清零的
+    raw = akha(32)
+    bal(raw[0])
+    bal(raw[1])
+    raw[0] = 7
+    raw[1] = 9
+    bal(raw[0] + raw[1])
+    # 2. akha Node 按结构体大小分配，字段读写得通
+    a = akha Node
+    b = akha Node
+    a.val = 11
+    a.nx = b
+    b.val = 22
+    b.nx = 0
+    sum = 0
+    t = a
+    nge t != 0:
+        sum = sum + t.val
+        t = t.nx
+    bal(sum)
+    # 3. 大量分配：纯可执行链要回收，.s 链退化成 malloc
+    i = 0
+    cnt = 0
+    nge i < 40000:
+        raw = akha(1000)
+        uma raw != 0:
+            cnt = cnt + 1
+        i = i + 1
+    bal(cnt)
+    # 4. 走完上面这一轮，链表还得在（栈上的指针是 GC 根）
+    sum = 0
+    t = a
+    nge t != 0:
+        sum = sum + t.val
+        t = t.nx
+    bal(sum)
+    # 5. 大块：GC 要把零碎空闲块合并出来
+    raw = akha(4000000)
+    bal(raw != 0)
+    raw[499992] = 3
+    bal(raw[499992])
+    # 6. 0 / 负数：给 0，不报错
+    bal(akha(0) == 0)
+    bal(akha(0 - 8) == 0)
+    buy 0

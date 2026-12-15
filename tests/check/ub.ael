@@ -1,0 +1,13 @@
+# B4 空指针 / B5 常量越界 / B6 除零 / B7 未初始化
+ino main():
+    ino a[4]
+    ude* p
+    ino z
+    a[0] = 1
+    bal(a[9])
+    p = 0
+    bal(p[0])
+    bal(10 / 0)
+    bal(10 % 0)
+    bal(z)
+    buy 0

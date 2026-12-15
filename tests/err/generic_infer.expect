@@ -1,0 +1,4 @@
+stage1：tests/err/generic_infer.ael：第 5 行 第 5 列
+    类型推不出来。别指望她猜——写成 f(kuz 类型, …)。
+      bal(mk(1))
+          ^^

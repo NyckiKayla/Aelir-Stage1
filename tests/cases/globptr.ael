@@ -1,0 +1,57 @@
+# 全局结构体指针当“平表”用：gp[i].f 读 / 写都要行（阶段 B1-0）
+# 写这一侧原来是缺口：语句解析只认“全局结构体数组 + 下标 + 字段”，
+# 全局指针（isa T* gp）落到兜底分支，expect '=' 撞上 '.' 报「这儿该是「=」」。
+# 浏览器把 DOM / 属性 / 文本池都放在堆上、用一个全局指针指着头，所以这条必须通。
+
+isa Pt:
+    ino x
+    ino y
+
+isa Nod:
+    ino kid
+    ino tag
+    uhl flg[8]
+    isa Pt pos
+
+isa Nod* gp
+isa Nod garr[4]
+ino gn
+
+ino add(ino k):
+    isa Nod* t
+    t = khu(gp, mag(Nod) * (gn + 1))
+    uma t == 0:
+        buy 0 - 1
+    gp = t
+    gn = gn + 1
+    gp[gn - 1].kid = k
+    gp[gn - 1].tag = k * 10
+    gp[gn - 1].flg[0] = k + 1
+    buy gn - 1
+
+ino main():
+    ino i
+    isa Pt p
+    gp = khu(0, mag(Nod) * 4)
+    gn = 0
+    i = 0
+    nge i < 5:
+        add(i)
+        i = i + 1
+    bal(gn)
+    bal(gp[0].tag)
+    bal(gp[4].tag)
+    bal(gp[2].flg[0])
+    # 按值内嵌的字段整块赋值（经过全局指针 + 下标 + 字段）
+    p.x = 3
+    p.y = 4
+    gp[1].pos = p
+    bal(gp[1].pos.x + gp[1].pos.y)
+    # 全局结构体数组走同一套（顺带验 uhl 字段按 1 字节写，不踩邻居）
+    i = 2
+    garr[i].tag = 77
+    garr[i].flg[1] = 5
+    bal(garr[i].tag)
+    bal(garr[i].flg[1])
+    bal(garr[i].flg[0])
+    buy 0

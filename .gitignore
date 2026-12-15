@@ -1,0 +1,21 @@
+# ---- 可再生构建产物（不入库）----
+*.o
+*.dSYM/
+.DS_Store
+build/
+/tmp/
+OUT/
+*.log
+
+# 编译器自举二进制（由 scripts 构建产出，可再生）
+/s1
+/stage2
+/s1/s1
+/s1/stage2
+
+# 备份 / 历史快照
+*.bak*
+*.broken-*
+*.buggy-*
+*.pre-*
+*.check

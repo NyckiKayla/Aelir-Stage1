@@ -1,0 +1,10 @@
+isa point:
+    ino x
+    ino y
+
+ino main():
+    isa point p
+    isa point* q
+    p.x = 3
+    bal(p.y)
+    buy 0

@@ -1,0 +1,4 @@
+stage1：tests/err/generic_conflict.ael：第 7 行 第 5 列
+    一个参数两个类型？见鬼，她做不到一分为二。
+      bal(mkm(1, "s"))
+          ^^^

@@ -1,0 +1,16 @@
+uti "../../../freebsd/translate/libkern/ael/libkern.ael"
+
+ino main():
+    bal(strlen("hello"))
+    bha("\n")
+    bal(strcmp("abc", "abd"))
+    bha("\n")
+    uhl dst[16]
+    uhl src[16]
+    src[0] = 97
+    src[1] = 98
+    src[2] = 0
+    strlcpy(&dst[0], &src[0], 16)
+    bal(strlen(&dst[0]))
+    bha("\n")
+    buy 0

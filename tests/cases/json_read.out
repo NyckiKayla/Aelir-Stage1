@@ -1,0 +1,11 @@
+name=[AelirA]
+neg=-42
+ok=true
+x=null
+arr=skipped
+esc=[a	b
+c\d"e]
+z=7
+items 7
+eof
+bad key caught

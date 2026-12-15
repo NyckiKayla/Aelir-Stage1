@@ -1,0 +1,4 @@
+stage1：tests/err/embed_byval.ael：第 3 行 第 10 列
+    上帝啊，这结构体想装下自己。换成 isa T*，别让尺寸塌进去。
+      isa Node x
+               ^

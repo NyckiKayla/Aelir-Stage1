@@ -1,0 +1,34 @@
+# ude 是“地址值”：带下标就按字节在当地址上走（v[i] = 地址 +i 处那个字节）
+ude gp
+
+ino fill(uhl* b, ino n):
+    ino i
+    i = 0
+    nge i < n:
+        b[i] = 40 + i
+        i = i + 1
+    buy 0
+
+ino main():
+    uhl b[16]
+    ude p
+    ino v
+    fill(&b, 16)
+    p = &b
+    bal(p[0])
+    bal(p[1])
+    bal(p[7])
+    p[2] = 99
+    bal(b[2])
+    bal(p[2])
+    # 全局 ude 也一样
+    gp = &b
+    bal(gp[3])
+    gp[3] = 55
+    bal(b[3])
+    # 递进：p 加 4 之后 p[0] 就是 b[4]
+    p = &b + 4
+    bal(p[0])
+    v = p[1]
+    bal(v)
+    buy 0

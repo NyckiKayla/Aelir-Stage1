@@ -1,0 +1,5 @@
+stage1：tests/err/typo_field.ael：第 8 行 第 3 列
+    哦，这里面根本没这个字段（这个结构体只有：alpha、beta）
+      p.btea = 1
+        ^^^^
+    你是不是想写「beta」？

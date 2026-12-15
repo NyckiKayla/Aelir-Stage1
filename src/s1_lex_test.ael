@@ -1,0 +1,39 @@
+uti "compiler.ael"
+
+ino main():
+    uhl src[1000]
+    ino n
+    ino tn
+    ino i
+    ino k
+    uma ina() < 2:
+        bha("usage: s1_lex_test FILE\n")
+        buy 1
+    ngi:
+        n = read_all(&src, 800000, tho(1))
+    uma n < 0:
+        bha("cannot open\n")
+        buy 1
+    tn = load_lines(&src, n)
+    bha("bytes=")
+    bal(n)
+    bha("lines=")
+    bal(tn)
+    tokenize(&src)
+    bha("tokens=")
+    bal(ntk[0] - 1)
+    i = 0
+    nge i < ntk[0]:
+        k = tks[i].kind
+        bal(i)
+        bha(":")
+        bal(tks[i].line)
+        bha(" kind=")
+        bal(k)
+        bha(" len=")
+        bal(tks[i].len)
+        uma k == punct:
+            bha(" val=")
+            bal(tks[i].val)
+        i = i + 1
+    buy 0

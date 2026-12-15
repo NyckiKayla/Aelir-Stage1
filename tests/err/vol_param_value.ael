@@ -1,0 +1,6 @@
+ino f(vol ino x):
+    bal(x)
+    buy 0
+ino main():
+    f(1)
+    buy 0

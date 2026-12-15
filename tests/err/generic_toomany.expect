@@ -1,0 +1,4 @@
+stage1：tests/err/generic_toomany.ael：第 1 行 第 25 列
+    类型参数最多 4 个。再多，我可记不住谁是谁。
+      kuz A kuz B kuz C kuz D kuz E ino f(A a, B b, C c, D d, E e):
+                              ^^^

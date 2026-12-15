@@ -1,0 +1,20 @@
+uti "../lib/mod7b.ael"
+
+ino gv[2]
+
+ino main():
+    bal(f7(1, 2, 3, 4, 5, 6, 7))
+    bha("\n")
+    bal(wrap7b(11, 12, 13, 14, 15, 16, 17))
+    bha("\n")
+    bal(wrap9b(1, 2, 3, 4, 5, 6, 7, 8, 9))
+    bha("\n")
+    wrap8mixb(1, 2, 3, 4, 5, 6, &gv[0], 40)
+    bal(gv[0])
+    bha("\n")
+    isa Pair q
+    q.x = 33
+    q.y = 44
+    bal(pair7(1, 2, 3, 4, 5, 6, q))
+    bha("\n")
+    buy 0

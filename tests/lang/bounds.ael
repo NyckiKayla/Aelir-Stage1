@@ -1,0 +1,47 @@
+# 越界检查（AELIR_BOUNDS=1）在合法程序上不能改变任何行为：这个 fixture 的
+# 输出在“开/不开检查”两种编译下必须逐字节相同（tests/run.sh 拿它当回归）
+ino gtab[8]
+
+ino fill(uhl* b, ino n):
+    ino i
+    i = 0
+    nge i < n:
+        bek(b, i, i * 3)
+        i = i + 1
+    buy 0
+
+ino main():
+    ino a[5]
+    uhl buf[16]
+    ino i
+    ino s
+    ino k
+    i = 0
+    nge i < 5:
+        a[i] = i * i
+        i = i + 1
+    fill(&buf, 16)
+    i = 0
+    nge i < 8:
+        gtab[i] = 100 + i
+        i = i + 1
+    s = 0
+    i = 0
+    nge i < 5:
+        s = s + a[i]
+        i = i + 1
+    bal(s)
+    i = 0
+    nge i < 16:
+        s = s + buf[i]
+        i = i + 1
+    bal(s)
+    i = 0
+    nge i < 8:
+        s = s + gtab[i]
+        i = i + 1
+    bal(s)
+    bal(a[4])
+    bal(gtab[7])
+    bal(buf[15])
+    buy 0

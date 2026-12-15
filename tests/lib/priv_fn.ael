@@ -1,0 +1,6 @@
+# fih 私有函数：只有本文件能调用
+fih ino helper():
+    buy 5
+
+ino priv_fn_pub():
+    buy helper()

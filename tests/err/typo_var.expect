@@ -1,0 +1,5 @@
+stage1：tests/err/typo_var.ael：第 5 行 第 5 列
+    哦，这个名字，我亲爱的朋友，我从没给她写过。
+      bal(counr)
+          ^^^^^
+    你是不是想写「counter」？

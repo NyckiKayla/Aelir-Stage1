@@ -1,0 +1,109 @@
+# 泛型结构体（阶段 Z7）：isa Vec kuz T:
+#   用法一律写明类型实参（isa Vec kuz ino v），同一个 (声明, 实参) 只展开一份
+isa Vec kuz T:
+    ino n
+    T items[4]
+
+isa Pt:
+    ino x
+    ino y
+
+# 类型实参是结构体、两个类型参数、泛型当字段：都行
+isa Pair kuz T, U:
+    T a
+    U b
+
+isa Holder:
+    ino tag
+    isa Vec kuz ino v
+
+# 参数、返回值里用泛型实例
+ino sumv(isa Vec kuz ino v):
+    ino i
+    ino s
+    s = 0
+    i = 0
+    nge i < v.n:
+        s = s + v.items[i]
+        i = i + 1
+    buy s
+
+ino mk(ino a, ino b):
+    isa Vec kuz ino r
+    r.n = 2
+    r.items[0] = a
+    r.items[1] = b
+    buy r
+
+ino bump(isa Vec kuz ino* p):
+    p.n = p.n + 1
+    buy p.n
+
+ino main():
+    isa Vec kuz ino x
+    isa Vec kuz Pt pv
+    isa Vec kuz uhl y
+    isa Pair kuz ino, uhl pr
+    isa Holder h
+    isa Vec kuz ino* p
+    ino i
+
+    # 1) ino 实例
+    x.n = 2
+    x.items[0] = 3
+    x.items[1] = 4
+    bal(sumv(x))
+    bha("\n")
+
+    # 2) 同一个声明的另一个实例（类型不同、布局也不同）
+    y.items[3] = 200
+    bal(y.items[3])
+    bha("\n")
+
+    # 3) 类型实参是结构体：字段跟着变成 Pt 数组
+    pv.n = 2
+    pv.items[0].x = 5
+    pv.items[1].y = 6
+    bal(pv.items[0].x + pv.items[1].y)
+    bha("\n")
+
+    # 4) 两个类型参数
+    pr.a = 7
+    pr.b = 9
+    bal(pr.a + pr.b)
+    bha("\n")
+
+    # 5) 泛型实例当别的结构体的字段：整块赋值也照旧
+    h.tag = 1
+    h.v = mk(11, 22)
+    bal(h.v.items[0] + h.v.items[1] + h.tag)
+    bha("\n")
+    h.v = x
+    bal(h.v.items[1])
+    bha("\n")
+
+    # 6) 堆上、指针、下标随便用
+    p = akha Vec kuz ino
+    p.n = 2
+    p.items[0] = 40
+    p.items[1] = 2
+    bal(p.items[0] + p.items[1])
+    bha("\n")
+
+    # 7) 布局：Vec kuz ino = 8 + 4×8 = 40；Vec kuz uhl = 8 + 4 = 12 → 16
+    bal(mag(Vec kuz ino))
+    bha("\n")
+    bal(mag(Vec kuz uhl))
+    bha("\n")
+    bal(mag(Vec kuz Pt))
+    bha("\n")
+    bal(mag(Holder))
+    bha("\n")
+
+    # 8) 泛型实例当形参（指针）：签名扫描阶段也要认出来
+    p = akha Vec kuz ino
+    p.n = 1
+    bal(bump(p))
+    bha("\n")
+    buy 0
+

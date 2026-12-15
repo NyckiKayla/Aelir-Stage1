@@ -1,0 +1,11 @@
+# 词表自测：验证 lex() 的语源/类别编码
+uti "lex.ael"
+
+ino main():
+    bal(lex("ino"))
+    bal(lex("qui"))
+    bal(lex("bam"))
+    bal(lex("mag"))
+    bal(lex("ude"))
+    bal(lex("xyz"))
+    buy 0

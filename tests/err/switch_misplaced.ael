@@ -1,0 +1,5 @@
+# khe 写在 khw 外面：要报“只能写在 khw 里面”，别报成“该是（”
+ino main():
+    khe 1:
+        bha("x\n")
+    buy 0

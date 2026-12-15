@@ -1,0 +1,30 @@
+# s1/lex.ael —— 三字母词表（唯一命名事实源）
+#
+#   用法：uti "s1/lex.ael"
+#   lex(w) 返回 语源*10+类别；不在词表返回 0。
+#
+#   词条格式：名字 + 语源 + 类别，空格分隔。名字是小写字母，遇数字即结束。
+#   语源：0 祖鲁，1 拉丁，2 待补
+#   类别：1 类型  2 语句  3 模块/外部  4 内建  5 修饰符/其它  6 硬件原语
+#
+#   这是语言自带关键字/内建的种子词表。内核新增名字必须先在这里登记，
+#   语源必须取 0（祖鲁）或 1（拉丁），类别按用途归类，不许留 2（待补）上线。
+
+ino lex(uhl* w):
+    ino i
+    ino j
+    uhl* t
+    t = "ino01 ude01 fus01 uhl01 nta01 lut01 isa01 nhl01 qoq01 qam01 uma02 kun02 nge02 pro02 kwa02 qui12 phu02 qhu02 buy02 enz02 shi02 ica02 cet02 uti13 nga03 ngi03 fih03 bha04 bal04 nud14 fra14 cha24 bud04 aeq14 imi14 hla04 khi04 fak24 bek24 guq04 phe24 ina24 tho04 mag14 khu04 cis24 akha05 seb25 kuz25 nje05 elu25 col25 lah05 ato15 pac25 qon25 bis15 vol15 ham05 bam26 hln26 adr16 hlu06 ing06 vac06 emt06 srb16 dcs16 hxd16 pon16 sul06 qal06 lar16 lbr16 leg16 mor16 mrp16 sng06 nkm06 dsa16 hsa16 vcs16 fka06 vul06 val06 ict16 fin16 smo06 cip16 ost16 mgq06 mgn16 iub16 eql14 siz16 lon16 mya06 msb06 qnt16 cur16 pxm16 vrt16 yek06 ego16 tro16 par16 opa16 opb16 opc16 cta16 ctb16 ctc16 ctd16 cte16 ctf16 opd16 ope16 opf16 clu16 ape16 ser16 sma16 opg16 oph16 arc16 cpt16 cda16 nun16 mit16 acc16 prv16 tot16 mal16 opi16 opj16 nex16 alc16 slv16 lvl16 nz16 ofs16 dst16 lal16 sgm16 vcl16 prt16 tsm16 man16 lev16 aet16 opk16 opl16 evt16 evc16 evf16 pul16 dmp16 cfg16 scn16 fab16 cmr16 bcd16 hrm16 scr16 lec16 lin16 sek16 sgn16 typ16 cls16 inv16 ann16 men16 die16 sdb16 pgb16 zro16 mnt16 crb16 pge16 xlt16 sig16 ins16 exu16 pga16 tut16 nsc16 exc16 exa16 exm16 exi16 ind16 sct16 scl16 syq16 syr16 exs16 dzn16 ptd16 dpt16 fil16 pos16 rcp16 dzp16 dzs16 nsp16 swt16 asp16 mcr16 psp16 ccr16 ccv16 crs16 prm16 hrs16 ump16 urk16 cpl16 urz16 fpu16 nom15"
+    i = 0
+    nge t[i] != 0:
+        j = 0
+        nge w[j] != 0 && w[j] == t[i + j]:
+            j = j + 1
+        uma w[j] == 0:
+            uma t[i + j] >= 48 && t[i + j] <= 50:
+                buy (t[i + j] - 48) * 10 + (t[i + j + 1] - 48)
+        nge t[i] != 32 && t[i] != 0:
+            i = i + 1
+        uma t[i] == 32:
+            i = i + 1
+    buy 0

@@ -1,0 +1,15 @@
+# 多错误恢复（阶段 Z3）：三个函数各错一处，三处都要报出来，不能只报第一个
+ino main():
+    ino a
+    a = nope
+    bal(a)
+    buy 0
+
+ino f2():
+    ino b
+    b = nope2
+    buy b
+
+ino f3():
+    bal(nope3)
+    buy 0

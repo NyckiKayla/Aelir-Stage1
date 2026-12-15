@@ -1,0 +1,5 @@
+stage1：tests/err/private_fn.ael：第 3 行 第 5 列
+    别人的私有函数，你调不动，亲爱的。
+      bal(helper())
+          ^^^^^^
+    你是不是想写「helper」？

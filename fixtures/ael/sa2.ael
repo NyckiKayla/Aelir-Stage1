@@ -1,0 +1,18 @@
+isa node:
+    ino kind
+    ino val
+
+ino main():
+    isa node ns[3]
+    ino i
+    i = 0
+    nge i < 3:
+        ns[i].kind = i + 10
+        ns[i].val = i * 2
+        i = i + 1
+    i = 0
+    nge i < 3:
+        bal(ns[i].kind)
+        bal(ns[i].val)
+        i = i + 1
+    buy 0

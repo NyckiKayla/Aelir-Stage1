@@ -1,0 +1,25 @@
+# bis（128 位）作结构体字段：16B 字段读写往返、相邻标量不被踩、字段间整块拷贝
+isa Rec:
+    bis a
+    ino tag
+    bis b
+
+ino main():
+    isa Rec r
+    bis d
+    bis e
+    ude* q
+    ude* p
+
+    q = &d
+    q[0] = 1234605616436508520
+    q[1] = 9830163688292586239
+    r.a = d
+    r.b = r.a
+    r.tag = 42
+    e = r.b
+    p = &e
+    bal(p[0])
+    bal(p[1])
+    bal(r.tag)
+    buy 0

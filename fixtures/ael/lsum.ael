@@ -1,0 +1,21 @@
+isa node:
+    ino val
+    node* next
+
+ino sum(isa node* p):
+    ino t
+    t = 0
+    nge p != 0:
+        t = t + p.val
+        p = p.next
+    buy t
+
+ino main():
+    isa node a
+    isa node b
+    a.val = 10
+    b.val = 20
+    b.next = 0
+    a.next = &b
+    bal(sum(&a))
+    buy 0

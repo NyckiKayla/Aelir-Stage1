@@ -1,0 +1,20 @@
+# 7 形参：前 6 个走寄存器，第 7 个走栈。返回第 7 参，一眼看出栈参有没有到位。
+ino f7(ino a0, ino a1, ino a2, ino a3, ino a4, ino a5, ino a6):
+    buy a6
+
+# 9 形参：三枚栈参（第 7、8、9 参），各自乘系数再求和
+ino f9(ino a0, ino a1, ino a2, ino a3, ino a4, ino a5, ino a6, ino a7, ino a8):
+    buy a6 + a7 * 10 + a8 * 100
+
+# 8 形参混用：第 7 参是指针（栈），第 8 参是整数（栈）；经指针回写，回写值带上第 6 枚寄存器参
+ino f8mix(ino a0, ino a1, ino a2, ino a3, ino a4, ino a5, ude* p, ino v):
+    p[0] = v + a5
+    buy v
+
+# 第 7 参是结构体按值：取字段
+isa Pair:
+    ino x
+    ino y
+
+ino pair7(ino a0, ino a1, ino a2, ino a3, ino a4, ino a5, isa Pair q):
+    buy q.x

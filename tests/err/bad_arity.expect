@@ -1,0 +1,4 @@
+stage1：tests/err/bad_arity.ael：第 5 行 第 5 列
+    参数个数对不上。她不会替你多接一个，也不会少收一个。
+      bal(add(1, 2, 3))
+          ^^^

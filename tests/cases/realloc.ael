@@ -1,0 +1,85 @@
+# khu：把一块堆内存改成别的长度（阶段 Z4）
+#   够大就不动、末尾就地长高、长不了才搬家（内容拷过去）、新长出来的清零
+isa Pair:
+    ino a
+    ino b
+
+ino main():
+    ude* a
+    ude* b
+    ino* v
+    isa Pair* pp
+    ino i
+    ino n
+    ino sum
+
+    # 1) khu(0, n) 相当于 akha(n)
+    a = khu(0, 32)
+    a[0] = 7
+    a[1] = 8
+    bal(a[0] + a[1])
+    bha("\n")
+
+    # 2) 这块在竞技场末尾：原地长高，内容不动
+    a = khu(a, 96)
+    bal(a[0] + a[1])
+    bha("\n")
+    a[11] = 5
+    bal(a[11])
+    bha("\n")
+
+    # 3) 中间再要一块，a 不再在末尾 → 长大要搬家，内容得跟过去
+    b = akha(64)
+    b[0] = 1
+    a = khu(a, 256)
+    bal(a[0] + a[1] + a[11])
+    bha("\n")
+    bal(b[0])
+    bha("\n")
+
+    # 4) 缩小不缩块，数据留着
+    a = khu(a, 32)
+    bal(a[0] + a[1] + a[11])
+    bha("\n")
+
+    # 5) 带类型的指针：khu 之后还是 ino*，还能 a[i] 地算
+    v = khu(0, 8 * 4)
+    n = 4
+    i = 0
+    nge i < n:
+        v[i] = i + 1
+        i = i + 1
+    # 翻倍长到 4096 个，每一步都接着写
+    nge n < 4096:
+        v = khu(v, 8 * n * 2)
+        i = n
+        nge i < n * 2:
+            v[i] = i + 1
+            i = i + 1
+        n = n * 2
+    sum = 0
+    i = 0
+    nge i < n:
+        sum = sum + v[i]
+        i = i + 1
+    bal(sum)
+    bha("\n")
+    bal(n)
+    bha("\n")
+
+    # 6) 结构体指针也照旧：khu 之后还是 Pair*，p[i].f 还能用
+    pp = khu(0, mag(Pair) * 2)
+    pp[0].a = 3
+    pp[0].b = 4
+    pp = khu(pp, mag(Pair) * 4)
+    bal(pp[0].a + pp[0].b)
+    bha("\n")
+    pp[3].a = 9
+    bal(pp[3].a)
+    bha("\n")
+
+    # 7) 新长出来的部分是干净的（清零）
+    v = khu(v, 8 * 4097)
+    bal(v[4096])
+    bha("\n")
+    buy 0

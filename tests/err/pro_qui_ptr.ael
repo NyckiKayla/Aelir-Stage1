@@ -1,0 +1,11 @@
+ino main():
+    uhl* t
+    ino v
+    t = akha(4)
+    t[0] = 1
+    t[1] = 2
+    pro v qui t:
+        nud(v)
+        bha(" ")
+    bha("\n")
+    buy 0

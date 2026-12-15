@@ -1,0 +1,11 @@
+isa pt:
+    ino x
+    ino y
+
+ino main():
+    isa pt p
+    p.x = 1
+    ino peek(ino z):
+        buy p.x + z
+    bal(peek(1))
+    buy 0

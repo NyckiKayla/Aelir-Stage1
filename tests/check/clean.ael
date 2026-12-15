@@ -1,0 +1,102 @@
+# 没有任何问题的程序：借用检查不该报
+isa node:
+    ino val
+    ino next
+
+ino sum(ude* p, ino n):
+    ino i
+    ino s
+    s = 0
+    i = 0
+    nge i < n:
+        s = s + p[i]
+        i = i + 1
+    buy s
+
+ino main():
+    ino a[4]
+    ude* h
+    isa node* q
+    ude* pp
+    ino x
+    a[0] = 3
+    a[1] = 4
+    bal(sum(&a[0], 4))
+    h = akha(32)
+    h[0] = 1
+    q = akha node
+    q.val = 9
+    q.next = 0
+    x = 5
+    pp = &x
+    *pp = 6
+    bal(x)
+    buy 0
+
+# 非空判定 + 提前返回：uma p == 0: buy 0 之后，p 就一定非空（不该报“可能为空”）
+ino pick(ino n):
+    ude* p
+    p = 0
+    uma n == 1:
+        p = akha(8)
+    uma p == 0:
+        buy 0
+    p[0] = 1
+    bal(p[0])
+    buy 0
+
+# 非空判定的几种写法都该让后面的访问干净：
+#   显式 else、&& 组合、|| 组合 + 早返回
+ino guard2(ino n, ino m):
+    ude* p
+    ude* q
+    p = 0
+    q = 0
+    uma n == 1:
+        p = akha(8)
+    uma m == 1:
+        q = akha(8)
+    uma p == 0:
+        buy 0
+    kun:
+        p[0] = 1
+    uma q != 0 && m != 0:
+        q[0] = 2
+    uma p == 0 || q == 0:
+        buy 0
+    p[0] = 3
+    bal(p[0])
+    buy 0
+
+# NLL：借出去之后指针就没再用，写回被借的变量不该报
+ino nll1():
+    ino x
+    ude* p
+    x = 1
+    p = &x
+    x = 2
+    bal(x)
+    buy 0
+
+# NLL：指针的最后一次使用在写之前，也不该报
+ino nll2():
+    ino x
+    ude* p
+    x = 1
+    p = &x
+    bal(p[0])
+    x = 2
+    bal(x)
+    buy 0
+
+# 循环变量的范围：用 uma i < 4 夹紧之后，a[i] 不该被判越界
+ino bsum():
+    ino a[4]
+    ino i
+    ino s
+    s = 0
+    a[0] = 1
+    pro i kwa 0, 8:
+        uma i < 4:
+            s = s + a[i]
+    buy s

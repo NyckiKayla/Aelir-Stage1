@@ -1,0 +1,4 @@
+stage1：tests/err/dup_fn.ael：第 4 行 第 5 列
+    哦，同名函数两个。她在台上会分不清自己是谁。
+      ino f(ino a, ino b):
+          ^

@@ -1,0 +1,12 @@
+ino main():
+    ino i = 0
+    ino s = 0
+    ngi:
+        nge i < 4:
+            s = s + i
+            i = i + 1
+    uma s == 6:
+        bal(s)
+    kun:
+        bal(-1)
+    buy 0

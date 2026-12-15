@@ -1,0 +1,15 @@
+# lib/io：文件读写（三条链都跑；运行时都用 nga 声明的 open/read/write/close）
+uti "s1/lib/io.ael"
+
+ino main():
+    uhl* s
+    bal(wri("/tmp/aelir_lib_test.txt", "hello\n"))
+    bal(app("/tmp/aelir_lib_test.txt", "world\n"))
+    bal(fsz("/tmp/aelir_lib_test.txt"))
+    s = red("/tmp/aelir_lib_test.txt")
+    bha(s)
+    bal(bud(s))
+    # 打不开的文件
+    bal(fsz("/tmp/aelir_no_such_file_xyz"))
+    bal(red("/tmp/aelir_no_such_file_xyz") == 0)
+    buy 0

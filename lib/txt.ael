@@ -1,0 +1,124 @@
+# 文本统计与查找（字节串；给 tools/wc、tools/grep 用，也能直接调）
+#
+#   uti "s1/lib/txt.ael"
+#
+#   lnc(s)         行数（末尾没有换行的最后一行也算一行）
+#   wdc(s)         词数（空白分隔；空白 = 空格 / 制表 / 换行 / 回车）
+#   byc(s)         字节数（就是 bud，留个名对齐 wc 的第三列）
+#   grp(模式, s)   按行打印匹配行：`行号:内容`，返回匹配行数
+#   grq(模式, s)   同上但不打印，只数（给程序里用）
+#
+# 只认普通子串，没有正则。
+
+ino lnc(uhl* s):
+    ino i
+    ino n
+    i = 0
+    n = 0
+    nge s[i] != 0:
+        uma s[i] == 10:
+            n = n + 1
+        i = i + 1
+    uma i > 0 && s[i - 1] != 10:
+        n = n + 1
+    buy n
+
+ino wdc(uhl* s):
+    ino i
+    ino n
+    ino inw
+    ino c
+    i = 0
+    n = 0
+    inw = 0
+    nge s[i] != 0:
+        c = s[i]
+        uma c == 32 || c == 9 || c == 10 || c == 13:
+            inw = 0
+        kun:
+            uma inw == 0:
+                n = n + 1
+                inw = 1
+        i = i + 1
+    buy n
+
+ino byc(uhl* s):
+    buy bud(s)
+
+# 从 start 开始这一行到哪结束（不含换行符）
+ino lend(uhl* s, ino start):
+    ino i
+    i = start
+    nge s[i] != 0 && s[i] != 10:
+        i = i + 1
+    buy i
+
+# 在 [a, b) 里找模式，找到给起始位置，否则 -1
+ino gfind(uhl* s, ino a, ino b, uhl* p):
+    ino i
+    ino j
+    ino m
+    m = bud(p)
+    uma m == 0:
+        buy a
+    i = a
+    nge i + m <= b:
+        j = 0
+        nge j < m && s[i + j] == p[j]:
+            j = j + 1
+        uma j == m:
+            buy i
+        i = i + 1
+    buy 0 - 1
+
+nga ino putchar(ino)
+
+# 打一行 `行号:内容`
+ino gprt(uhl* s, ino a, ino b, ino no):
+    ino i
+    nud(no)
+    bha(":")
+    i = a
+    nge i < b:
+        putchar(s[i])
+        i = i + 1
+    bha("\n")
+    buy 0
+
+ino grp(uhl* p, uhl* s):
+    ino i
+    ino a
+    ino b
+    ino no
+    ino n
+    i = 0
+    no = 1
+    n = 0
+    nge s[i] != 0:
+        a = i
+        b = lend(s, i)
+        uma gfind(s, a, b, p) >= 0:
+            gprt(s, a, b, no)
+            n = n + 1
+        uma s[b] == 10:
+            b = b + 1
+        i = b
+        no = no + 1
+    buy n
+
+ino grq(uhl* p, uhl* s):
+    ino i
+    ino a
+    ino b
+    ino n
+    i = 0
+    n = 0
+    nge s[i] != 0:
+        a = i
+        b = lend(s, i)
+        uma gfind(s, a, b, p) >= 0:
+            n = n + 1
+        uma s[b] == 10:
+            b = b + 1
+        i = b
+    buy n

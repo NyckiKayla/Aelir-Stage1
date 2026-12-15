@@ -1,0 +1,33 @@
+# MMIO 形状：一块按地址定位的设备寄存器表。
+# vol 写在字段上，宽度用 Aelir 自己的合成标量（uhl x:32 / uhl x:16），
+# 指针形参用 vol isa T* 把「每次访问都落内存」这句话带进函数里。
+# 末尾用 ude 逐字节复核布局：cmd 0..3、status 4..7、irq 8..9。
+pac isa Dev:
+    vol uhl cmd: 32
+    vol uhl status: 32
+    vol uhl irq: 16
+
+ino poke(vol isa Dev* d):
+    d.cmd = 4294967295
+    bam
+    d.status = 2
+    bal(d.status)
+    d.irq = 40000
+    buy 0
+
+ino main():
+    isa Dev d0
+    ude chk
+    isa Dev* d
+    d0.cmd = 0
+    d0.status = 0
+    d0.irq = 0
+    d = &d0
+    poke(d)
+    chk = &d0
+    bal(chk[0])
+    bal(chk[2])
+    bal(chk[4])
+    bal(chk[8])
+    bal(chk[9])
+    buy 0

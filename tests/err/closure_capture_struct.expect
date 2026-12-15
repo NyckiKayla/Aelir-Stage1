@@ -1,0 +1,4 @@
+stage1：tests/err/closure_capture_struct.ael：第 9 行 第 5 列
+    闭包不能整个捕获结构体。传地址，亲爱的。
+      buy p.x + z
+          ^

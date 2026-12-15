@@ -1,0 +1,9 @@
+# 结构体数组字段也不能整块赋（阶段 Z6c 只放开按值内嵌的单个结构体字段）
+isa Seg:
+    ino arr[2]
+
+ino main():
+    isa Seg a
+    isa Seg b
+    a.arr = b.arr
+    buy 0

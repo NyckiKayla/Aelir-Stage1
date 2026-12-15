@@ -1,0 +1,7 @@
+lut msg():
+    bal(7)
+
+ino main():
+    msg()
+    bal(8)
+    buy 0

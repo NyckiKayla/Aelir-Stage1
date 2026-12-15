@@ -1,0 +1,32 @@
+# 形参上限从 12 提到 32（阶段 Z6a）：前 6 个走寄存器，7..32 走栈
+ino add32(ino a, ino b, ino c, ino d, ino e, ino f, ino g, ino h, ino i, ino j, ino k, ino l, ino m, ino n, ino o, ino p, ino q, ino r, ino s, ino t, ino u, ino v, ino w, ino x, ino y, ino z, ino a2, ino b2, ino c2, ino d2, ino e2, ino f2):
+    buy a + b + c + d + e + f + g + h + i + j + k + l + m + n + o + p + q + r + s + t + u + v + w + x + y + z + a2 + b2 + c2 + d2 + e2 + f2
+
+# 7 个起走栈：逐个乘 2 再求和，能看出栈上那几个有没有错位
+ino mul2(ino a, ino b, ino c, ino d, ino e, ino f, ino g, ino h):
+    buy a + b + c + d + e + f + g * 10 + h * 100
+
+# 结构体按值参数放在第 8 个（走栈）
+isa Pair:
+    ino x
+    ino y
+
+ino mix(ino a, ino b, ino c, ino d, ino e, ino f, ino g, isa Pair p, ino h):
+    buy a + g + p.x * 10 + p.y * 100 + h * 1000
+
+ino main():
+    ino i
+    isa Pair q
+    bal(add32(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32))
+    bha("\n")
+    bal(mul2(1, 2, 3, 4, 5, 6, 7, 8))
+    bha("\n")
+    q.x = 3
+    q.y = 4
+    bal(mix(1, 2, 3, 4, 5, 6, 7, q, 9))
+    bha("\n")
+    # 32 个实参里混着指针和表达式
+    i = 5
+    bal(add32(i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i))
+    bha("\n")
+    buy 0

@@ -1,0 +1,9 @@
+ino f(ino x):
+    khw x:
+        khe 1 / 0:
+            bal(1)
+    buy 0
+
+ino main():
+    f(1)
+    buy 0

@@ -1,0 +1,29 @@
+# field_rhs：字段赋值右边带“调用”的写法（阶段 L 顺带修的栈对齐 bug）
+# 字段赋值会先把字段地址 push 到栈上再算右值；右值里有 call 时栈深度是奇数，
+# 不补 8 字节就会让被调函数拿到 16 字节不对齐的栈——运行时 GC 的对齐指令直接崩。
+isa seg:
+    ude p
+    ino tag
+
+isa box:
+    nta f
+    ino k
+
+ino main():
+    isa seg s
+    isa box b
+    # 右值是 akha(...)（一个 call，而且会进 GC）
+    s.p = akha(16)
+    bal(s.p != 0)
+    # 右值是用户函数调用
+    s.tag = twice(21)
+    bal(s.tag)
+    # 右值是浮点内建（SSE 指令的运行时助手也是 call）
+    b.f = engeza(1.5, 2.25)
+    fra(b.f)
+    b.k = 9
+    bal(b.k)
+    buy 0
+
+ino twice(ino x):
+    buy x * 2

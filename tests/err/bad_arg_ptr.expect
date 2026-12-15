@@ -1,0 +1,4 @@
+stage1：tests/err/bad_arg_ptr.ael：第 7 行 第 6 列
+    类型对不上。改实参，或者改形参——别让她硬塞。
+      take(n)
+           ^

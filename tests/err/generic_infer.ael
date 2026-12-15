@@ -1,0 +1,6 @@
+kuz T T mk(ino n):
+    buy n
+
+ino main():
+    bal(mk(1))
+    buy 0

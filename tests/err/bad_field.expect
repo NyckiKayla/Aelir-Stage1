@@ -1,0 +1,5 @@
+stage1：tests/err/bad_field.ael：第 8 行 第 7 列
+    亲爱的，这字段查无此名（这个结构体只有：x、y）
+      bal(p.z)
+            ^
+    你是不是想写「x」？

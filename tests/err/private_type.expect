@@ -1,0 +1,4 @@
+stage1：tests/err/private_type.ael：第 3 行 第 5 列
+    别人的私产你也想动？把 fih 摘了，或者换一页去写。
+      isa thing x
+          ^^^^^

@@ -1,0 +1,166 @@
+# 数字/文本的排版（写进现成的字节缓冲，不分配）
+#
+#   uti "s1/lib/fmt.ael"
+#
+#   调用约定：第一个参数是**目标缓冲**（uhl*），最后一个参数是**写入位置**（当前长度），
+#   返回写完之后的长度——所以一行可以连着接：
+#
+#       ino n
+#       uhl b[128]
+#       n = 0
+#       n = lft(&b, "名字", 10, 32, n)     # 左对齐、不够补空格
+#       n = rgt(&b, "42", 6, 32, n)        # 右对齐（数字常用）
+#       n = hx(&b, 255, n)                 # 十六进制
+#
+#   lft(d, s, 宽, 填充字节, 位置)   左对齐（拉丁 laevus 左）
+#   rgt(d, s, 宽, 填充字节, 位置)   右对齐（拉丁 rectus 正/右）
+#   hx(d, 值, 位置)                 十六进制（小写，不带 0x）（拉丁 hexagonum）
+#   fix(d, 值, 小数位, 位置)        定长小数：值是「放大 10^小数位」的整数
+#                                   （例如 31415, 3 → 31.415）（拉丁 fixus 固定）
+#   qnt(d, 字节数, 位置)            人类可读的大小：512B / 1.5KB / 2.0MB
+#                                   （拉丁 quantitas 数量）
+
+ino lft(uhl* d, uhl* s, ino w, ino pad, ino at):
+    ino i
+    ino n
+    n = bud(s)
+    i = 0
+    nge i < n && i < w:
+        d[at + i] = s[i]
+        i = i + 1
+    nge i < w:
+        d[at + i] = pad
+        i = i + 1
+    d[at + i] = 0
+    buy at + i
+
+ino rgt(uhl* d, uhl* s, ino w, ino pad, ino at):
+    ino i
+    ino n
+    ino fill
+    n = bud(s)
+    uma n > w:
+        n = w
+    fill = w - n
+    i = 0
+    nge i < fill:
+        d[at + i] = pad
+        i = i + 1
+    i = 0
+    nge i < n:
+        d[at + fill + i] = s[i]
+        i = i + 1
+    d[at + w] = 0
+    buy at + w
+
+ino hx(uhl* d, ino v, ino at):
+    uhl dig[17]
+    ino i
+    ino n
+    ino j
+    ino c
+    imi(&dig, "0123456789abcdef")
+    uma v == 0:
+        d[at] = 48
+        d[at + 1] = 0
+        buy at + 1
+    uma v < 0:
+        # 负数按 32 位补码打印
+        v = v + 4294967296
+    i = 0
+    nge v > 0 && i < 16:
+        c = v % 16
+        d[at + i] = dig[c]
+        v = v / 16
+        i = i + 1
+    d[at + i] = 0
+    # 反过来（前后对调）
+    j = 0
+    nge j < i / 2:
+        c = d[at + j]
+        d[at + j] = d[at + i - 1 - j]
+        d[at + i - 1 - j] = c
+        j = j + 1
+    buy at + i
+
+# 把 "放大 10^n 的整数" 写成带小数点的串：符号 + 整数部分 + '.' + n 位
+ino fix(uhl* d, ino v, ino dec, ino at):
+    ino neg
+    ino p
+    ino i
+    ino dig
+    ino scale
+    neg = 0
+    uma v < 0:
+        neg = 1
+        v = 0 - v
+    scale = pot10(dec)
+    uma neg == 1:
+        d[at] = 45
+        at = at + 1
+    p = v / scale
+    at = nudat(d, p, at)
+    uma dec > 0:
+        d[at] = 46
+        at = at + 1
+        i = 0
+        nge i < dec:
+            dig = (v / pot10(dec - 1 - i)) % 10
+            d[at] = 48 + dig
+            at = at + 1
+            i = i + 1
+    d[at] = 0
+    buy at
+
+ino pot10(ino n):
+    ino r
+    r = 1
+    nge n > 0:
+        r = r * 10
+        n = n - 1
+    buy r
+
+# 十进制整数写进缓冲（替代 nud 只能写 stdout 的限制）
+ino nudat(uhl* d, ino v, ino at):
+    uhl rev[24]
+    ino i
+    ino j
+    ino c
+    uma v < 0:
+        d[at] = 45
+        at = at + 1
+        v = 0 - v
+    uma v == 0:
+        d[at] = 48
+        d[at + 1] = 0
+        buy at + 1
+    i = 0
+    nge v > 0 && i < 20:
+        rev[i] = 48 + v % 10
+        v = v / 10
+        i = i + 1
+    j = 0
+    nge j < i:
+        d[at + j] = rev[i - 1 - j]
+        j = j + 1
+    d[at + i] = 0
+    buy at + i
+
+# 人类可读大小：512B / 1.5KB / 2.0MB（用 fix 打印一位小数）
+ino qnt(uhl* d, ino n, ino at):
+    uma n < 1024:
+        at = nudat(d, n, at)
+        d[at] = 66
+        d[at + 1] = 0
+        buy at + 1
+    uma n < 1024 * 1024:
+        at = fix(d, (n * 10) / 1024, 1, at)
+        d[at] = 75
+        d[at + 1] = 66
+        d[at + 2] = 0
+        buy at + 2
+    at = fix(d, (n * 10) / (1024 * 1024), 1, at)
+    d[at] = 77
+    d[at + 1] = 66
+    d[at + 2] = 0
+    buy at + 2

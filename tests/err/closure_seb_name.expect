@@ -1,0 +1,4 @@
+stage1：tests/err/closure_seb_name.ael：第 3 行 第 9 列
+    seb 里要写她在这函数里见过的名字。这个，你没给过她。
+      f = seb(nope)
+              ^^^^

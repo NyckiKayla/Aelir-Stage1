@@ -1,0 +1,5 @@
+ino main():
+    seb f
+    f = seb(nope)
+    bal(f(1))
+    buy 0

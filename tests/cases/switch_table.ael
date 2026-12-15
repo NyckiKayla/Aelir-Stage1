@@ -1,0 +1,34 @@
+# 密集 case（8 个连续值）在可执行模式下走跳转表；.o/.s 走二分派发
+# 同一个 switch 在“跳转表”（exe）与“二分”（.o/.s）两种派发下结果必须一致
+ino f(ino v):
+    khw v:
+        khe 0:
+            buy 10
+        khe 1:
+            buy 11
+        khe 2:
+            buy 12
+        khe 3:
+            buy 13
+        khe 4:
+            buy 14
+        khe 5:
+            buy 15
+        khe 6:
+            buy 16
+        khe 7:
+            buy 17
+        kha:
+            buy 99
+    buy 0
+
+ino main():
+    ino i
+    ino s
+    i = 0
+    s = 0
+    nge i < 200:
+        s = s + f(i % 12)
+        i = i + 1
+    bal(s)
+    buy 0

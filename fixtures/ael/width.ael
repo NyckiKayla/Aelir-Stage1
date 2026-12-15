@@ -1,0 +1,11 @@
+ino main():
+    ino a
+    fus s
+    ude d
+    a = 5000000000
+    bal(a)
+    s = 70000
+    bal(s)
+    d = 5000000000
+    bal(d)
+    buy 0

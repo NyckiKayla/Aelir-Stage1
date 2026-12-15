@@ -1,0 +1,8 @@
+ino f(ino a):
+    buy a
+
+ino f(ino a, ino b):
+    buy a + b
+
+ino main():
+    buy 0

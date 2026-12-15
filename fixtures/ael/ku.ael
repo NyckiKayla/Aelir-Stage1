@@ -1,0 +1,12 @@
+ino main():
+    ino i
+    ino s
+    s = 0
+    pro i kwa 0, 10:
+        uma i == 5:
+            phu
+        uma i == 2:
+            qhu
+        s = s + i
+    bal(s)
+    buy 0

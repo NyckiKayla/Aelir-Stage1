@@ -1,0 +1,27 @@
+# 混合：结构体返回 + 结构体按值 + 8 个参数的递归
+isa node:
+    ino v
+    ino w
+
+isa node mk(ino a, ino b, ino c, ino d, ino e, ino f, ino g):
+    isa node t
+    t.v = a + b + c + d + e + f + g
+    t.w = 0 - t.v
+    buy t
+
+ino bump(isa node n):
+    n.v = n.v + 1
+    buy n.v
+
+ino rec(ino a, ino b, ino c, ino d, ino e, ino f, ino g, ino h):
+    uma h <= 0:
+        buy a + b + c + d + e + f + g
+    buy rec(a, b, c, d, e, f, g, h - 1) + 1
+
+ino main():
+    bal(bump(mk(1, 2, 3, 4, 5, 6, 7)))
+    isa node x
+    x = mk(1, 1, 1, 1, 1, 1, 1)
+    bal(x.w)
+    bal(rec(1, 2, 3, 4, 5, 6, 7, 3))
+    buy 0

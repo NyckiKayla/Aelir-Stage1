@@ -1,0 +1,13 @@
+isa lin:
+    ino beg
+    ino len
+
+isa lin lns[8]
+
+ino main():
+    lns[2].beg = 7
+    bal(lns[2].beg)
+    lns[2].len = 9
+    bal(lns[2].beg)
+    bal(lns[2].len)
+    buy 0

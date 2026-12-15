@@ -1,0 +1,21 @@
+# grep：按行找子串，命中就打 `行号:内容`
+#   ./s1/s1 tools/grep.ael /tmp/grep && /tmp/grep 词 文件
+uti "s1/lib/io.ael"
+uti "s1/lib/txt.ael"
+
+ino main():
+    uhl* s
+    ino n
+    uma ina() < 3:
+        bha("用法：grep 子串 文件\n")
+        buy 1
+    s = red(tho(2))
+    uma s == 0:
+        bha("读不出来：")
+        bha(tho(2))
+        bha("\n")
+        buy 1
+    n = grp(tho(1), s)
+    uma n == 0:
+        buy 1
+    buy 0

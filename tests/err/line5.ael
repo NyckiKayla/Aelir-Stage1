@@ -1,0 +1,8 @@
+ino main():
+    ino a = 1
+    ino b = 2
+    ino c = 3
+    bal(a + b + c)
+    buy 0
+
+qam zz isa

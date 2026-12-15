@@ -1,0 +1,5 @@
+ino main():
+    ino x = 7
+    ino* p = &x
+    ino y = *p
+    buy 0

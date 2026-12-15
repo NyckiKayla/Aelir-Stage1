@@ -1,0 +1,93 @@
+# s1/hlo.ael —— 命名校验器（第二版：域门）
+#
+#   扫一个 .ael 源，按「域」判名字：
+#     未开域：标识符长度 >3 一律违规（老规矩不动）。
+#     开域　：文件里出现 uti "s1/slex.ael" 即视为开系统域，此时 4~5 字母合法，
+#             但必须在 slex.ael 里登记（plu() 查得到）；>5 字母仍违规。
+#   三字母名在任何域下都合法（关键字、内建、硬件原语都在那边）。
+#   kmain 是 ABI 固定名，永远豁免。
+#
+#   用法：s1 hlo.ael hlo && ./hlo 文件.ael
+
+uti "compiler.ael"
+uti "s1/slex.ael"
+
+ino main():
+    uhl src[800000]
+    uhl tb[256]
+    ino n
+    ino i
+    ino j
+    ino c
+    ino hit
+    ino abi
+    ino dom
+    ino und
+    ino lng
+    hit = 0
+    dom = 0
+    und = 0
+    lng = 0
+    ngi:
+        n = read_all(&src, 800000, tho(1))
+    uma n < 0:
+        bha("cannot open\n")
+        buy 1
+    load_lines(&src, n)
+    tokenize(&src)
+    i = 0
+    nge i < ntk[0]:
+        uma tks[i].kind == 4:
+            uma tks[i].len >= 8:
+                c = tks[i].beg + tks[i].len
+                uma khi(&src, c - 8) == 115 && khi(&src, c - 7) == 108 && khi(&src, c - 6) == 101 && khi(&src, c - 5) == 120 && khi(&src, c - 4) == 46 && khi(&src, c - 3) == 97 && khi(&src, c - 2) == 101 && khi(&src, c - 1) == 108:
+                    dom = 1
+        uma tks[i].kind == 1:
+            abi = 0
+            uma tks[i].len == 5 && khi(&src, tks[i].beg) == 107 && khi(&src, tks[i].beg + 1) == 109 && khi(&src, tks[i].beg + 2) == 97 && khi(&src, tks[i].beg + 3) == 105 && khi(&src, tks[i].beg + 4) == 110:
+                abi = 1
+            uma tks[i].len == 4 && khi(&src, tks[i].beg) == 109 && khi(&src, tks[i].beg + 1) == 97 && khi(&src, tks[i].beg + 2) == 105 && khi(&src, tks[i].beg + 3) == 110:
+                abi = 1
+            uma tks[i].len > 3 && abi == 0:
+                j = 0
+                nge j < tks[i].len && j < 255:
+                    c = khi(&src, tks[i].beg + j)
+                    bek(&tb, j, c)
+                    j = j + 1
+                bek(&tb, j, 0)
+                uma dom == 1 && tks[i].len <= 5:
+                    uma plu(&tb) == 0:
+                        und = und + 1
+                        bha("行 ")
+                        bal(tks[i].line + 1)
+                        bha(" 未登记 ")
+                        bha(&tb)
+                        bha("\n")
+                kun:
+                    uma dom == 1:
+                        lng = lng + 1
+                        bha("行 ")
+                        bal(tks[i].line + 1)
+                        bha(" 超长 ")
+                        bha(&tb)
+                        bha("\n")
+                    kun:
+                        hit = hit + 1
+                        bha("行 ")
+                        bal(tks[i].line + 1)
+                        bha(" 长")
+                        bal(tks[i].len)
+                        bha("  ")
+                        bha(&tb)
+                        bha("\n")
+        i = i + 1
+    bha("域 ")
+    bal(dom)
+    bha("  违规 ")
+    bal(hit)
+    bha("  未登记 ")
+    bal(und)
+    bha("  超长 ")
+    bal(lng)
+    bha("\n")
+    buy 0

@@ -1,0 +1,4 @@
+stage1：tests/err/line5.ael：第 8 行 第 8 列
+    qam 只认得基础类型。结构体？那得另开一页写。
+      qam zz isa
+             ^^^

@@ -1,0 +1,62 @@
+# s1/lib/json.ael 的读：游标式解析（对象/数组/字符串转义/整数/true-false-null/跳过）
+uti "s1/lib/json.ael"
+
+ino main():
+    isa jsn j
+    uhl key[64]
+    uhl val[128]
+    ino n
+    uhl* doc
+    doc = "{\"name\": \"Aelir\\u0041\", \"neg\": -42, \"ok\": true, \"x\": null, \"arr\": [1, 2, {\"y\": 3}], \"esc\": \"a\\tb\\nc\\\\d\\\"e\", \"z\": 7}"
+    jin(&j, doc)
+    uma job(&j) == 0:
+        bha("bad\n")
+        buy 1
+    n = 0
+    nge jmo(&j) == 1:
+        uma jky(&j, &key, 64) == 0:
+            bha("bad key\n")
+            buy 1
+        jws(&j)
+        uma j.s[j.p] == 34:
+            jst(&j, &val, 128)
+            bha(&key)
+            bha("=[")
+            bha(&val)
+            bha("]\n")
+        kun:
+            uma j.s[j.p] >= 48 && j.s[j.p] <= 57 || j.s[j.p] == 45:
+                bha(&key)
+                bha("=")
+                bal(jnum(&j))
+            kun:
+                uma j.s[j.p] == 116:
+                    bha(&key)
+                    bha("=true\n")
+                    j.p = j.p + 4
+                kun:
+                    uma j.s[j.p] == 102:
+                        bha(&key)
+                        bha("=false\n")
+                        j.p = j.p + 5
+                    kun:
+                        uma j.s[j.p] == 110:
+                            bha(&key)
+                            bha("=null\n")
+                            j.p = j.p + 4
+                        kun:
+                            jsk(&j, &val, 128)
+                            bha(&key)
+                            bha("=skipped\n")
+        n = n + 1
+        jcm(&j)
+    joc(&j)
+    bha("items ")
+    bal(n)
+    uma jok(&j) == 1:
+        bha("eof\n")
+    # 坏输入：没有引号的键必须失败
+    jin(&j, "{a:1}")
+    uma job(&j) == 1 && jky(&j, &key, 64) == 0:
+        bha("bad key caught\n")
+    buy 0

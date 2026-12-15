@@ -1,0 +1,31 @@
+# cis 一条**局部**指针之后，下一个函数里同下标的局部不该也被当成“已归还”
+#   frd 的记号是按局部表的下标记的，而下标在函数之间是复用的：以前不在函数入口清，
+#   一个函数 cis 过局部（尤其是包在 nge/uma 里的时候），后面同下标的参数就全红了
+#   ——B10 做 svg 时踩到：sv_reset 里 cis(p) 之后，layout 的 lay_res(px, pc, …) 报
+#   “这块内存已经还回去了”（指的还是 pc）。
+ude parr[4]
+
+ino kick():
+    ino i
+    ude p
+    i = 0
+    nge i < 4:
+        p = parr[i]
+        uma p != 0:
+            cis(p)
+            parr[i] = 0
+        i = i + 1
+    buy 0
+
+ino take(ino aa, ino bb, ino cc):
+    ino r
+    r = bb + cc
+    buy r
+
+ino main():
+    parr[0] = akha(32)
+    parr[1] = akha(32)
+    kick()
+    bal(take(1, 2, 3))
+    bha("\n")
+    buy 0

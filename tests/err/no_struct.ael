@@ -1,0 +1,4 @@
+ino main():
+    isa point p
+    p.x = 3
+    buy 0

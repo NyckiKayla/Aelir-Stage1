@@ -1,0 +1,72 @@
+# field：结构体字段链 a.b.c（阶段 L）
+# 按值内嵌（isa T f）+ 指针字段（isa T* f）都能一路点下去；rax 里沿着偏移走，
+# 指针字段自动穿一层。取地址 &a.b.c、数组元素里的嵌套、结构体返回值直接取字段都支持。
+isa pt:
+    ino x
+    ino y
+
+isa seg:
+    ino pad
+    isa pt a
+    isa pt b
+
+isa poly:
+    isa seg s
+    ino col
+
+isa box:
+    isa pt* ptr
+    isa pt inline
+
+isa poly gpoly[3]
+
+isa pt mk():
+    isa pt p
+    p.x = 77
+    p.y = 88
+    buy p
+
+ino main():
+    isa poly pl
+    isa poly pls[2]
+    isa box bx
+    isa pt pp
+    isa pt* q
+    # 三层：pl.s.a.x（按值内嵌，纯偏移）
+    pl.s.a.x = 1
+    pl.s.a.y = 2
+    pl.s.b.x = 3
+    pl.col = 4
+    bal(pl.s.a.x)
+    bal(pl.s.b.x)
+    bal(pl.col)
+    # 结构体数组里的嵌套
+    pls[1].s.b.y = 9
+    bal(pls[1].s.b.y)
+    pls[0].col = 5
+    bal(pls[0].col)
+    # 指针字段自动穿一层：bx.ptr.x
+    pp.x = 42
+    pp.y = 43
+    bx.ptr = &pp
+    bal(bx.ptr.x)
+    bx.ptr.y = 44
+    bal(pp.y)
+    # 按值内嵌字段
+    bx.inline.x = 11
+    bal(bx.inline.x)
+    # 全局结构体数组 + 嵌套
+    gpoly[2].s.a.y = 6
+    bal(gpoly[2].s.a.y)
+    # 结构体返回值直接取字段
+    bal(mk().x)
+    # 取嵌套字段的地址（偏移要算进去）
+    q = &pl.s.b
+    bal(q.x)
+    q.x = 13
+    bal(pl.s.b.x)
+    # 尺寸：字段按实际大小排，不再一律 i*8
+    bal(mag(pt))
+    bal(mag(seg))
+    bal(mag(poly))
+    buy 0

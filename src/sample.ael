@@ -1,0 +1,8 @@
+ino add2(ino a, ino b):
+    buy a + b
+
+ino main():
+    ino x
+    x = add2(20, 22)
+    bal(x)
+    buy 0

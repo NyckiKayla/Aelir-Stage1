@@ -1,0 +1,45 @@
+# &arr[i] 的元素步长：8 字节元素必须乘 8，不能把基址乘 8。
+# 局部/全局的 ude 数组各测一遍，uhl 数组的元素步长仍是 1。
+ude ga[3]
+uhl gb[4]
+
+ino main():
+    ude la[3]
+    uhl lb[4]
+    ude* p
+    uhl* p8
+    ude ap
+    ude aq
+
+    la[0] = 11
+    la[1] = 22
+    la[2] = 33
+    ap = &la[0]
+    aq = &la[1]
+    bal(aq - ap == 8)
+    p = &la[0]
+    bal(p[0] == 11)
+    p = &la[1]
+    bal(p[0] == 22)
+    p[0] = 99
+    bal(la[1] == 99)
+
+    ga[0] = 44
+    ga[1] = 55
+    ga[2] = 66
+    ap = &ga[0]
+    aq = &ga[1]
+    bal(aq - ap == 8)
+    p = &ga[0]
+    bal(p[0] == 44)
+    p = &ga[2]
+    bal(p[0] == 66)
+
+    lb[0] = 7
+    lb[1] = 8
+    p8 = &lb[1]
+    bal(p8[0] == 8)
+    gb[0] = 9
+    p8 = &gb[0]
+    bal(p8[0] == 9)
+    buy 0

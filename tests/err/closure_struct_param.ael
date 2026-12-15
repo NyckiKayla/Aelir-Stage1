@@ -1,0 +1,7 @@
+isa pt:
+    ino x
+
+ino main():
+    ino take(isa pt p):
+        buy 0
+    buy 0

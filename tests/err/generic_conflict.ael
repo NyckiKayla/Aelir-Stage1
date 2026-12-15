@@ -1,0 +1,8 @@
+kuz T T mkm(T a, T b):
+    uma a > b:
+        buy a
+    buy b
+
+ino main():
+    bal(mkm(1, "s"))
+    buy 0

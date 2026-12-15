@@ -1,0 +1,106 @@
+# 表达式前端库（模块）：词法 + 优先级求值
+isa tok:
+    ino kind
+    ino val
+
+isa tok toks[64]
+ino vals[64]
+ino ops[64]
+ino sp[1]
+ino opn[1]
+ino ntok[1]
+
+ino prec(ino k):
+    uma k == 4:
+        buy 2
+    kun:
+        uma k == 5:
+            buy 2
+    buy 1
+
+ino apply(ino a, ino op, ino b):
+    uma op == 2:
+        buy a + b
+    kun:
+        uma op == 3:
+            buy a - b
+        kun:
+            uma op == 4:
+                buy a * b
+    buy a / b
+
+ino tokenize(uhl* s):
+    ino i
+    ino n
+    ino c
+    ino v
+    i = 0
+    n = 0
+    nge khi(s, i) != 0:
+        c = khi(s, i)
+        uma c == 32:
+            i = i + 1
+        kun:
+            uma c == 43:
+                toks[n].kind = 2
+                toks[n].val = 0
+                n = n + 1
+                i = i + 1
+            kun:
+                uma c == 45:
+                    toks[n].kind = 3
+                    toks[n].val = 0
+                    n = n + 1
+                    i = i + 1
+                kun:
+                    uma c == 42:
+                        toks[n].kind = 4
+                        toks[n].val = 0
+                        n = n + 1
+                        i = i + 1
+                    kun:
+                        uma c == 47:
+                            toks[n].kind = 5
+                            toks[n].val = 0
+                            n = n + 1
+                            i = i + 1
+                        kun:
+                            v = 0
+                            nge khi(s, i) > 47 && khi(s, i) < 58:
+                                v = v * 10 + khi(s, i) - 48
+                                i = i + 1
+                            toks[n].kind = 1
+                            toks[n].val = v
+                            n = n + 1
+    toks[n].kind = 0
+    ntok[0] = n
+    buy n
+
+ino eval_expr(uhl* s):
+    ino i
+    ino k
+    tokenize(s)
+    sp[0] = 0
+    opn[0] = 0
+    i = 0
+    nge toks[i].kind != 0:
+        k = toks[i].kind
+        uma k == 1:
+            vals[sp[0]] = toks[i].val
+            sp[0] = sp[0] + 1
+            i = i + 1
+        kun:
+            nge opn[0] > 0 && prec(ops[opn[0] - 1]) >= prec(k):
+                sp[0] = sp[0] - 2
+                vals[sp[0]] = apply(vals[sp[0]], ops[opn[0] - 1], vals[sp[0] + 1])
+                sp[0] = sp[0] + 1
+                opn[0] = opn[0] - 1
+            ops[opn[0]] = k
+            opn[0] = opn[0] + 1
+            i = i + 1
+    nge opn[0] > 0:
+        sp[0] = sp[0] - 2
+        vals[sp[0]] = apply(vals[sp[0]], ops[opn[0] - 1], vals[sp[0] + 1])
+        sp[0] = sp[0] + 1
+        opn[0] = opn[0] - 1
+    buy vals[0]

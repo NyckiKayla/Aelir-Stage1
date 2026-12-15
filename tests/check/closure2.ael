@@ -1,0 +1,13 @@
+# 闭包：返回的闭包把捕获到的栈地址带走
+seb mkget(ude* base):
+    ino getv(ino i):
+        buy base[i]
+    buy seb(getv)
+
+ino main():
+    ino v
+    seb f
+    v = 7
+    f = mkget(&v)
+    bal(f(0))
+    buy 0

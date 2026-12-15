@@ -1,0 +1,8 @@
+# 指针形参拿到整数实参：必须报错（以前直接放行）
+ino take(uhl* s):
+    buy 0
+
+ino main():
+    ino n = 3
+    take(n)
+    buy 0

@@ -1,0 +1,18 @@
+isa node:
+    ino val
+    node* next
+
+ino make(isa node* out, ino v):
+    out.val = v
+    out.next = 0
+    buy 0
+
+ino main():
+    isa node r
+    make(&r, 42)
+    bal(r.val)
+    isa node s
+    s = r
+    s.val = 7
+    bal(r.val)
+    buy 0

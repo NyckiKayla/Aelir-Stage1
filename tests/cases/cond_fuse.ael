@@ -1,0 +1,52 @@
+ino ga[4]
+ude gp[1]
+uhl mem[8]
+
+ino main():
+    ino a
+    ino b
+    ino c
+    ino i
+    ino v
+    uhl* p
+    a = 5
+    b = 3
+    c = 1
+    ga[0] = 11
+    ga[2] = 22
+    uma a > b:
+        bal(1)
+    kun a < b:
+        bal(2)
+    kun:
+        bal(3)
+    uma b > a && b > c:
+        bal(0)
+    kun b > a || c == 1:
+        bal(4)
+    uma a > b && b > 99:
+        bal(0)
+    uma a < b || b > c:
+        bal(5)
+    v = a > b
+    bal(v)
+    uma v == 1:
+        bal(6)
+    bal(ga[0])
+    ga[2] = ga[0] + 100
+    bal(ga[2])
+    gp[0] = &mem
+    p = gp[0]
+    mem[0] = 65
+    mem[1] = 66
+    bal(p[0])
+    bal(p[1])
+    i = 0
+    nge i < 2:
+        bal(p[i])
+        i = i + 1
+    v = 0
+    pro v kwa 0, 3:
+        i = i + v
+    bal(i)
+    buy 0

@@ -1,0 +1,71 @@
+# 文件读写（纯 Aelir，靠 nga 声明的系统调用；.s / .o / 可执行三条链都能用）
+#
+#   uti "s1/lib/io.ael"
+#
+#   fsz(路径)        文件字节数；打不开给 -1
+#   red(路径)        把整个文件读进堆缓冲（比文件多 1 字节，末尾补 0）；失败给 0
+#   wri(路径, 串)    覆盖写（没有就建）；成功 1 / 失败 0
+#   app(路径, 串)    追加写（没有就建）；成功 1 / 失败 0
+#
+# 打开标志用的是 macOS 的取值：O_WRONLY=1、O_CREAT=0x200、O_TRUNC=0x400、O_APPEND=0x8。
+# 读到的缓冲归 GC 管（纯可执行链会回收），所以不用也别忘了它是堆上的。
+
+nga ino open(uhl*, ino, ino)
+nga ino read(ino, uhl*, ino)
+nga ino write(ino, uhl*, ino)
+nga ino close(ino)
+nga ino mkdir(uhl*, ino)
+nga ude lseek(ino, ude, ino)
+
+ino fsz(uhl* path):
+    ino fd
+    ude n
+    fd = open(path, 0, 0)
+    uma fd < 0:
+        buy 0 - 1
+    n = lseek(fd, 0, 2)
+    close(fd)
+    buy n
+
+ino red(uhl* path):
+    ino fd
+    ino got
+    ude n
+    ude tot
+    uhl* b
+    fd = open(path, 0, 0)
+    uma fd < 0:
+        buy 0
+    n = lseek(fd, 0, 2)
+    lseek(fd, 0, 0)
+    b = akha(n + 1)
+    uma b == 0:
+        close(fd)
+        buy 0
+    tot = 0
+    nge tot < n:
+        got = read(fd, b + tot, n - tot)
+        uma got <= 0:
+            phu
+        tot = tot + got
+    close(fd)
+    b[tot] = 0
+    buy b
+
+ino wri(uhl* path, uhl* s):
+    ino fd
+    fd = open(path, 1537, 420)
+    uma fd < 0:
+        buy 0
+    write(fd, s, bud(s))
+    close(fd)
+    buy 1
+
+ino app(uhl* path, uhl* s):
+    ino fd
+    fd = open(path, 521, 420)
+    uma fd < 0:
+        buy 0
+    write(fd, s, bud(s))
+    close(fd)
+    buy 1

@@ -1,0 +1,11 @@
+nga lut ael_cls(uhl* name)
+nga lut ael_sel(uhl* name)
+nga lut ael_msg(ino a, ino b, ino c, ino d, ino e, ino f)
+
+ino main():
+    ngi:
+        ino c = ael_cls("NSApplication")
+        ino s = ael_sel("sharedApplication")
+        ino app = ael_msg(c, s, 0, 0, 0, 0)
+        bal(app)
+    buy 0

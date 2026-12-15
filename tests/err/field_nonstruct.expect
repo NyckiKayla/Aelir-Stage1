@@ -1,0 +1,4 @@
+stage1：tests/err/field_nonstruct.ael：第 4 行 第 6 列
+    点不出字段来——它不是结构体。指针写法改成 isa T* p，亲爱的。
+      bal(q.val)
+           ^

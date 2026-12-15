@@ -1,0 +1,22 @@
+isa node:
+    ino kind
+    ino val
+
+isa node nodes[8]
+ino vals[8]
+
+ino main():
+    isa node xs[4]
+    ino* p
+    isa node* q
+    vals[2] = 99
+    p = &vals[2]
+    ngi:
+        bal(*p)
+    nodes[1].kind = 5
+    q = &nodes[1]
+    bal(q.kind)
+    xs[2].kind = 7
+    q = &xs[2]
+    bal(q.kind)
+    buy 0

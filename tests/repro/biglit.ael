@@ -1,0 +1,9 @@
+ino main():
+    bis c
+    ude* p
+
+    c = 18446744073709551616
+    p = &c
+    bal(p[0])
+    bal(p[1])
+    buy 0

@@ -1,0 +1,13 @@
+# “可能”的悬垂：有的路径返回栈地址，有的路径返回 0
+ino pick(ino n):
+    ino x
+    ude* p
+    x = 1
+    p = 0
+    uma n == 1:
+        p = &x
+    buy p
+
+ino main():
+    bal(pick(0))
+    buy 0

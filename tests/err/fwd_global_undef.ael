@@ -1,0 +1,6 @@
+# nga 声明了就必须有定义（这里故意不写）
+nga ino ghost
+
+ino main():
+    bal(1)
+    buy 0

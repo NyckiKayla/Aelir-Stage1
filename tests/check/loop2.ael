@@ -1,0 +1,15 @@
+# 循环之后的状态是“入口 ⊔ 出口”：p 可能被赋过 akha，也可能还是 0
+ino fill(ino n):
+    ude* p
+    ino i
+    i = 0
+    p = 0
+    nge i < n:
+        p = akha(8)
+        i = i + 1
+    p[0] = 1
+    buy 0
+
+ino main():
+    fill(2)
+    buy 0

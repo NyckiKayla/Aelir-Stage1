@@ -1,0 +1,47 @@
+# 结构体字段上限从 16 提到 64（20 个字段 + 偏移/读写）
+isa P:
+    ino f0
+    ino f1
+    ino f2
+    ino f3
+    ino f4
+    ino f5
+    ino f6
+    ino f7
+    ino f8
+    ino f9
+    ino f10
+    ino f11
+    ino f12
+    ino f13
+    ino f14
+    ino f15
+    ino f16
+    ino f17
+    ino f18
+    ino f19
+
+ino main():
+    isa P p
+    p.f0 = 0
+    p.f1 = 1
+    p.f2 = 2
+    p.f3 = 3
+    p.f4 = 4
+    p.f5 = 5
+    p.f6 = 6
+    p.f7 = 7
+    p.f8 = 8
+    p.f9 = 9
+    p.f10 = 10
+    p.f11 = 11
+    p.f12 = 12
+    p.f13 = 13
+    p.f14 = 14
+    p.f15 = 15
+    p.f16 = 16
+    p.f17 = 17
+    p.f18 = 18
+    p.f19 = 19
+    bal(p.f0 + p.f19)
+    buy 0

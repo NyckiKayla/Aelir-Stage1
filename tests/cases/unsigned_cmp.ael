@@ -1,0 +1,19 @@
+# ude/uhl 的比较必须走无符号条件码（seta/setb/setae/setbe），ino 仍走有符号
+ino main():
+    ude a
+    ude b
+    uhl h
+    ino s
+    a = 0 - 1
+    b = 1
+    bal(a > b)
+    bal(a < b)
+    bal(a >= b)
+    bal(a <= b)
+    bal(a != b)
+    h = 255
+    bal(h > 1)
+    bal(h < 1)
+    s = 0 - 1
+    bal(s > 1)
+    buy 0

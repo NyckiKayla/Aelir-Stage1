@@ -1,0 +1,11 @@
+# 空 case：不穿透，等于什么都不做，直接在编译期拦下来
+ino main():
+    ino v
+    v = 1
+    khw v:
+        khe 1:
+        khe 2:
+            buy 20
+        kha:
+            buy 0
+    buy 0

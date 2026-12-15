@@ -1,0 +1,6 @@
+uti "../lib/priv_glob.ael"
+
+ino main():
+    bal(priv_glob_pub())
+    bal(secret)
+    buy 0

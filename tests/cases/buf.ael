@@ -1,0 +1,31 @@
+# 可增长字节缓冲 s1/lib/buf.ael：追加字节/串/十进制/十六进制、增长、清空
+uti "s1/lib/buf.ael"
+
+ino main():
+    isa buf b
+    ino i
+    uhl* q
+    bini(&b, 32)
+    bas(&b, "hello")
+    bap(&b, 44)
+    bai(&b, 42)
+    bap(&b, 44)
+    bai(&b, 0 - 7)
+    bap(&b, 44)
+    bax(&b, 255)
+    bha(bst(&b))
+    bha("\n")
+    bal(b.n)
+    bal(bud(bst(&b)))
+    bze(&b)
+    i = 0
+    nge i < 200:
+        bap(&b, 65 + i % 26)
+        i = i + 1
+    bal(b.n)
+    bal(b.c)
+    bal(bud(bst(&b)))
+    q = bst(&b)
+    bal(q[0])
+    bal(q[199])
+    buy 0

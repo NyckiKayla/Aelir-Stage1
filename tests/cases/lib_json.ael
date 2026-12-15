@@ -1,0 +1,44 @@
+# lib/json：拼 JSON（写进现成的字节缓冲）
+uti "s1/lib/json.ael"
+
+ino main():
+    uhl b[512]
+    ino n
+
+    # 一个对象：字符串（含引号、制表）、整数、数组
+    n = 0
+    n = obg(&b, n)
+    n = sep(&b, n, 1)
+    n = kvs(&b, "名字", "aelir \"小\" 语言", n)
+    n = sep(&b, n, 0)
+    n = kvi(&b, "行数", 42, n)
+    n = sep(&b, n, 0)
+    n = kvk(&b, "标签", n)
+    n = abg(&b, n)
+    n = sep(&b, n, 1)
+    n = qui(&b, "a\tb", n)
+    n = sep(&b, n, 0)
+    n = vin(&b, -7, n)
+    n = aed(&b, n)
+    n = oed(&b, n)
+    bha(&b)
+    bha("\n")
+
+    # 空对象 / 空数组
+    n = 0
+    n = obg(&b, n)
+    n = oed(&b, n)
+    bha(&b)
+    bha("\n")
+    n = 0
+    n = abg(&b, n)
+    n = aed(&b, n)
+    bha(&b)
+    bha("\n")
+
+    # 转义：反斜杠、换行、控制字符
+    n = 0
+    n = qui(&b, "a\\b\nc", n)
+    bha(&b)
+    bha("\n")
+    buy 0

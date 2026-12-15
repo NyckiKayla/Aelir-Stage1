@@ -1,0 +1,11 @@
+# 第二跳包装：本模块里的形参再转给 mod7a 的目标函数，测两层转发的栈参口径
+uti "mod7a.ael"
+
+ino wrap7b(ino x0, ino x1, ino x2, ino x3, ino x4, ino x5, ino x6):
+    buy f7(x0, x1, x2, x3, x4, x5, x6)
+
+ino wrap9b(ino x0, ino x1, ino x2, ino x3, ino x4, ino x5, ino x6, ino x7, ino x8):
+    buy f9(x0, x1, x2, x3, x4, x5, x6, x7, x8)
+
+ino wrap8mixb(ino x0, ino x1, ino x2, ino x3, ino x4, ino x5, ude* p, ino v):
+    buy f8mix(x0, x1, x2, x3, x4, x5, p, v)

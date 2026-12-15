@@ -1,0 +1,58 @@
+# lib/fmt：排版（左对齐 / 右对齐 / 十六进制 / 定长小数 / 人类可读大小）
+#   约定：第一个参数是目标缓冲，最后一个参数是写入位置，返回值是新的位置
+uti "s1/lib/fmt.ael"
+
+ino main():
+    uhl b[128]
+    uhl c[32]
+    ino n
+
+    # 1) 左对齐 + 右对齐拼一行
+    n = 0
+    n = lft(&b, "名字", 8, 32, n)
+    n = rgt(&b, "42", 6, 32, n)
+    bha(&b)
+    bha("|\n")
+
+    # 2) 十六进制
+    n = 0
+    n = hx(&c, 255, n)
+    bha(&c)
+    bha(" ")
+    n = hx(&c, 4096, 0)
+    bha(&c)
+    bha("\n")
+
+    # 3) 十进制（负数也认）
+    n = nudat(&c, -1234, 0)
+    bha(&c)
+    bha(" ")
+    n = nudat(&c, 0, 0)
+    bha(&c)
+    bha("\n")
+
+    # 4) 定长小数：值是放大 10^dec 的整数
+    n = fix(&c, 31415, 3, 0)
+    bha(&c)
+    bha(" ")
+    n = fix(&c, 5, 2, 0)
+    bha(&c)
+    bha(" ")
+    n = fix(&c, 1234, 0, 0)
+    bha(&c)
+    bha(" ")
+    n = fix(&c, -150, 1, 0)
+    bha(&c)
+    bha("\n")
+
+    # 5) 人类可读大小
+    n = qnt(&c, 512, 0)
+    bha(&c)
+    bha(" ")
+    n = qnt(&c, 1536, 0)
+    bha(&c)
+    bha(" ")
+    n = qnt(&c, 3 * 1024 * 1024, 0)
+    bha(&c)
+    bha("\n")
+    buy 0

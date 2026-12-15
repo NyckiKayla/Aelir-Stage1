@@ -1,0 +1,7 @@
+# 声明了一个固定形参，调用点连这一个都不给
+nga ino printf(uhl*, ...)
+
+ino main():
+    ngi:
+        printf()
+    buy 0

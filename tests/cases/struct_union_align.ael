@@ -1,0 +1,53 @@
+# 联合体的对齐：普通联合体按最宽成员对齐，pac 的联合体跟 C 一样按 1。
+nhl U:
+    uhl a
+    ino b
+
+pac nhl V:
+    uhl a
+    ino b
+
+nhl U2:
+    ude p
+    uhl a[2]
+    ino b[3]
+
+pac nhl W:
+    uhl a: 3
+    fus b
+    uhl c: 5
+
+isa S:
+    uhl x
+    isa U u
+    uhl y
+
+isa T:
+    uhl x
+    isa V v
+    uhl y
+
+isa Z:
+    uhl x
+    isa W w
+    uhl y
+
+ino main():
+    isa S s
+    bal(mag(S))
+    bal(&s.u - &s)
+    bal(&s.y - &s)
+    isa T t
+    bal(mag(T))
+    bal(&t.v - &t)
+    bal(&t.y - &t)
+    isa Z z
+    bal(mag(Z))
+    bal(&z.x - &z)
+    bal(&z.w - &z)
+    bal(&z.y - &z)
+    isa U2 u2
+    bal(mag(U2))
+    bal(&u2.a - &u2)
+    bal(&u2.b - &u2)
+    buy 0

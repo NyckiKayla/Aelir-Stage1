@@ -1,0 +1,5 @@
+stage1：tests/err/generic_nongen.ael：第 5 行 第 5 列
+    这函数不是泛型的。别往里塞 kuz。
+      bal(f(kuz ino, 1))
+          ^
+    你是不是想写「ina」？

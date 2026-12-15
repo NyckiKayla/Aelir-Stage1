@@ -1,0 +1,19 @@
+# pro：counted loop / array walk。这两种写法以前在纯可执行链里是坏的：
+# 汇编器把 `add qword ptr [..], 1` 和 `mov qword ptr [..], 0` 静默丢掉了
+ino g[3]
+
+ino main():
+    ino i
+    ino v
+    pro i kwa 0, 5:
+        nud(i)
+        bha(" ")
+    bha("\n")
+    g[0] = 10
+    g[1] = 20
+    g[2] = 30
+    pro v qui g:
+        nud(v)
+        bha(" ")
+    bha("\n")
+    buy 0

@@ -1,0 +1,54 @@
+# 结构体布局按 C 口径：按声明宽度排、自然对齐留内边距、整型大小按自身对齐收尾；
+# pac 前缀去掉所有内边距、对齐 1；字段读写按宽度走（1/2/8 字节）。
+isa A:
+    uhl u
+    fus f
+    ino i
+
+isa B:
+    uhl tag
+    isa A a
+
+pac isa P:
+    uhl u
+    ino i
+
+isa C:
+    uhl arr[3]
+    ino x
+
+pac isa D:
+    uhl arr[3]
+    ino x
+
+ino main():
+    bal(mag(A))
+    bal(mag(B))
+    bal(mag(P))
+    bal(mag(C))
+    bal(mag(D))
+    isa B b
+    b.tag = 5
+    b.a.u = 6
+    b.a.f = 7
+    b.a.i = 8
+    bal(b.tag)
+    bal(b.a.u)
+    bal(b.a.f)
+    bal(b.a.i)
+    isa P p
+    p.u = 9
+    p.i = 10
+    bal(p.u)
+    bal(p.i)
+    isa C c
+    c.arr[1] = 2
+    c.x = 4
+    bal(c.arr[1])
+    bal(c.x)
+    isa D d
+    d.arr[2] = 23
+    d.x = 24
+    bal(d.arr[2])
+    bal(d.x)
+    buy 0

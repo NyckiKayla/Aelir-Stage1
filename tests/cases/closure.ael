@@ -1,0 +1,83 @@
+# 闭包：函数体里缩进定义的嵌套函数 + 捕获外层变量 + seb 闭包值
+seb g_cb
+
+ino twice_via(seb f, ino v):
+    buy f(v) + f(v)
+
+ino no_cap(ino x):
+    ino inner(ino y):
+        buy y * 2
+    buy inner(x) + 1
+
+seb mkadd(ino k):
+    ino addk(ino x):
+        buy x + k
+    buy seb(addk)
+
+seb mkcnt(ino start):
+    ino n
+    n = start
+    ino step():
+        n = n + 1
+        buy n
+    buy seb(step)
+
+seb mkget(ude* base):
+    ino getv(ino i):
+        buy base[i]
+    buy seb(getv)
+
+ino main():
+    seb f
+    seb g
+    seb c
+    ino base
+    ino i
+    ino keep
+    ude* raw
+    # ① 嵌套函数（没有捕获）
+    bal(no_cap(20))
+    # ② 直接调用有捕获的嵌套函数：值进去、改回来
+    base = 10
+    ino addb(ino x):
+        buy x + base
+    bal(addb(5))
+    base = 100
+    bal(addb(5))
+    ino bump(ino step):
+        base = base + step
+        buy base
+    bal(bump(1))
+    bal(bump(1))
+    bal(base)
+    # ③ 逃逸的闭包：每份闭包有自己的捕获值
+    f = mkadd(10)
+    g = mkadd(100)
+    bal(f(1))
+    bal(f(2))
+    bal(g(1))
+    # ④ 闭包当参数、当全局
+    bal(twice_via(f, 5))
+    g_cb = f
+    bal(g_cb(7))
+    # ⑤ 每份闭包自己的状态
+    c = mkcnt(0)
+    bal(c(0))
+    bal(c(0))
+    c = mkcnt(10)
+    bal(c(0))
+    # ⑥ 闭包捕获堆指针：GC 之后还活着
+    raw = akha(64)
+    raw[0] = 99
+    raw[1] = 77
+    f = mkget(raw)
+    keep = 0
+    i = 0
+    nge i < 20000:
+        raw = akha(1000)
+        keep = keep + 1
+        i = i + 1
+    bal(f(0))
+    bal(f(1))
+    bal(keep)
+    buy 0

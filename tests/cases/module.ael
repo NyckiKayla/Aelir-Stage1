@@ -1,0 +1,5 @@
+uti "../lib/lib1.ael"
+
+ino main():
+    bal(twice(21))
+    buy 0

@@ -1,0 +1,36 @@
+isa Buf:
+    ino n
+    uhl* fb
+    uhl tag[4]
+
+ino put2(isa Buf* p):
+    p.fb[2] = 67
+    p.tag[3] = 68
+
+ino main():
+    isa Buf b
+    isa Buf* ps[2]
+    isa Buf arr[2]
+    b.n = 3
+    b.fb = akha(8)
+    b.fb[2] = 67
+    b.tag[3] = 68
+    put2(&b)
+    nud(b.fb[2])
+    nud(b.tag[3])
+    nud(b.n)
+    nud(b.fb[2])
+    bha(" ")
+    arr[1].fb = akha(8)
+    arr[1].fb[0] = 65
+    arr[1].tag[0] = 66
+    nud(arr[1].fb[0])
+    nud(arr[1].tag[0])
+    bha(" ")
+    ps[0] = &b
+    ps[0].fb[1] = 69
+    ps[0].tag[1] = 70
+    nud(ps[0].fb[1])
+    nud(ps[0].tag[1])
+    bha("\n")
+    buy 0

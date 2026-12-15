@@ -1,0 +1,5 @@
+kuz A kuz B kuz C kuz D kuz E ino f(A a, B b, C c, D d, E e):
+    buy 0
+
+ino main():
+    buy 0

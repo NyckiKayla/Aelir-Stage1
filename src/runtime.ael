@@ -1,0 +1,1163 @@
+# s1/runtime.ael —— aelir 自写运行时（不再用 runtime.s / clang 汇编）
+# 提供：bha bal nud cha bud aeq imi hla khi fak bek ina tho
+# 名字守「三个小写字母 + 祖鲁语/拉丁语」：bha 写(bhala) bal 数(bala) bud 长度(ubude)
+#   aeq 相等(aequare) imi 复制(imitari) hla 连接(hlanganisa) khi 取出(khipha)
+#   fak 放进去(faka) bek 放置(beka) ina 数量(inani) tho 取得(thola) nud 原样(nudus)
+# 启动时把参数个数/结果表交给 _ael_gci（stage1 生成的 main 序言会调用它）
+# 注：fra（浮点输出）/ guq / phe 要往 xmm 寄存器传参，stage1 还没这套约定，故只存在于 runtime.s
+
+nga ino printf(uhl*, ...)
+nga ino putchar(ino)
+nga ino write(ino, uhl*, ino)
+nga ude malloc(ude)
+nga ude getenv(uhl*)
+nga ino exit(ino)
+
+ude a_ina[1]
+ude a_tho[1]
+
+# ---- 堆状态（akha / GC，见下面的「堆」一节）----
+ude ak_hb[1]      # 竞技场基址
+ino ak_hs[1]      # 竞技场总长
+ino ak_hu[1]      # 用到哪（高水位；块在这里面平铺）
+ude ak_hf[1]      # 空闲表头（存的是块起点）
+ude ak_mk[1]      # 标记栈底
+ino ak_mc[1]      # 标记栈容量（条）
+ino ak_mn[1]      # 标记栈当前深度
+ude ak_mag[1]     # 块头 MAGIC
+ude ak_sp[1]      # 栈顶（main 序言给的 rbp+16）
+# 全局根表：一个全局变量一条（编译器在 main 序言里逐个登记）。
+# 2048 这个老上限被浏览器（1900+ 个全局）撞穿了——撞穿时是静默的：
+# 后面那些全局不是根，指向的堆块被 GC 扫掉后又被别的数组复用，
+# 表现就是"某个数组里莫名冒出别人的数据"（坑 326，实站点正文一串 ?）。
+ude ak_ra[16384]  # 全局根：地址
+ino ak_rl[16384]  # 全局根：字节数
+ino ak_rn[1]      # 全局根个数
+ino ak_ok[1]      # 堆初始化过
+ino ak_oom[1]     # 内存耗尽只报一次
+ino ak_ovf[1]     # 标记栈溢出只报一次
+ino ak_govf[1]    # 全局根登记溢出只报一次
+
+# ---- 启动参数 ----
+# 第三个参数是 main 序言传进来的“栈顶”（rbp+16）：GC 扫栈从这里往下扫，
+# 所以所有活着的指针必须出现在 [当前 rsp, 这个栈顶) 之间的栈槽/全局里
+ino ael_gci(ude c, ude v, ude sp):
+    a_ina[0] = c
+    a_tho[0] = v
+    uma sp > &sp:
+        ak_sp[0] = sp
+    buy 0
+
+# 数组下标越界（AELIR_BOUNDS=1 编译时生成的检查会调这里）：报一行再退出
+# 这个函数是“在表达式中间”被叫进来的：栈不一定 16 字节对齐，
+# 所以不能用 printf 那一套（libc 内部会用对齐的 SSE 存取，会崩），
+# 自己拼好一行、用 write 直接写，再 exit。
+ino bnd_put(uhl* m, ino p, uhl* s):
+    ino k
+    k = 0
+    nge khi(s, k) != 0:
+        bek(m, p, khi(s, k))
+        p = p + 1
+        k = k + 1
+    buy p
+
+ino bnd_num(uhl* m, ino p, ino v):
+    uhl d[32]
+    ino k
+    uma v < 0:
+        bek(m, p, 45)
+        p = p + 1
+        v = 0 - v
+    k = 0
+    uma v == 0:
+        bek(m, p, 48)
+        buy p + 1
+    nge v > 0:
+        bek(&d, k, 48 + v % 10)
+        k = k + 1
+        v = v / 10
+    nge k > 0:
+        k = k - 1
+        bek(m, p, khi(&d, k))
+        p = p + 1
+    buy p
+
+ino bnd(ino i, ino n):
+    uhl m[160]
+    ino p
+    p = 0
+    p = bnd_put(&m, p, "运行期越界：数组下标 ")
+    p = bnd_num(&m, p, i)
+    p = bnd_put(&m, p, "，数组长度只有 ")
+    p = bnd_num(&m, p, n)
+    p = bnd_put(&m, p, "（这一版用 AELIR_BOUNDS=1 编的）")
+    bek(&m, p, 10)
+    ngi:
+        write(2, &m, p + 1)
+    exit(1)
+    buy 0
+
+ino ina():
+    buy a_ina[0]
+
+# 返回的是 argv 里的一个地址（字符串指针），所以用 ude 而不是 ino
+ude tho(ino i):
+    ude* q
+    q = a_tho[0]
+    uma a_tho[0] == 0:
+        buy 0
+    buy q[i]
+
+# ================ 堆：akha + 标记清除 GC ================
+# 竞技场向 libc 要一块（AELIR_HEAP 可改大小，默认 32MB），块头 16 字节：
+#   +0：单元数 * 4 | 标志（bit0 已分配、bit1 已标记）——所以载荷字节 = (w / 4) * 16
+#   +8：MAGIC，用来快速判断“这个地址是不是一个块起点”
+# 载荷紧跟在块头后；akha 返回载荷地址（16 对齐、已清零）
+# 空闲块用载荷前 8 字节串成空闲表（双字指针，存块起点）
+# GC：先保守扫栈 [rsp 附近, 栈顶) + 编译器登记过的全局，再标记、再合并清扫
+
+ude ak_ld(ude a):
+    ude* q
+    q = a
+    buy q[0]
+
+ino ak_st(ude a, ude v):
+    ude* q
+    q = a
+    q[0] = v
+    buy 0
+
+ino ak_zero(ude a, ino n):
+    ude* q
+    ino i
+    q = a
+    i = 0
+    nge i < n:
+        q[i / 8] = 0
+        i = i + 8
+    buy 0
+
+# AELIR_HEAP：字节数（1MB..1GB），非法值回落到 32MB，向上取整到 1MB
+ino ak_envsz():
+    ude e
+    uhl* p
+    ino n
+    ino i
+    e = getenv("AELIR_HEAP")
+    uma e == 0:
+        buy 67108864
+    p = e
+    n = 0
+    i = 0
+    nge i < 12 && p[i] >= 48 && p[i] <= 57:
+        n = n * 10 + p[i] - 48
+        i = i + 1
+    uma n < 1048576:
+        buy 67108864
+    uma n > 1073741824:
+        n = 1073741824
+    buy ((n + 1048575) / 1048576) * 1048576
+
+# 诊断用：堆用到哪了 / 总共多大（浏览器 AELIR_AKST=1 时每次导航打一行）
+ino ak_used():
+    buy ak_hu[0]
+
+ino ak_cap():
+    buy ak_hs[0]
+
+ino ak_init():
+    ude* p
+    ino sz
+    uma ak_ok[0] == 1:
+        buy 1
+    sz = ak_envsz()
+    p = malloc(sz)
+    uma p == 0:
+        write(2, "akha：堆内存分配失败\n", 29)
+        buy 0
+    ak_hb[0] = p
+    ak_hs[0] = sz
+    ak_hu[0] = 0
+    ak_hf[0] = 0
+    ak_mag[0] = 5433345574545909647
+    p = malloc(sz / 4)
+    uma p == 0:
+        write(2, "akha：标记栈分配失败\n", 29)
+        buy 0
+    ak_mk[0] = p
+    ak_mc[0] = sz / 32
+    ak_mn[0] = 0
+    # 两块都拿到才算初始化成功：失败时 ak_ok 保持 0，GC 不会去写空的标记栈
+    ak_ok[0] = 1
+    buy 1
+
+# 候选值（块起点）→ 标记并入栈；1 = 这次新标上
+ino ak_try(ude v):
+    ude* b
+    ude* ms
+    ude off
+    uma ak_hb[0] == 0:
+        buy 0
+    uma v < ak_hb[0]:
+        buy 0
+    uma v + 16 > ak_hb[0] + ak_hu[0]:
+        buy 0
+    off = v - ak_hb[0]
+    uma off % 16 != 0:
+        buy 0
+    b = v
+    uma b[1] != ak_mag[0]:
+        buy 0
+    uma b[0] % 2 != 1:
+        buy 0
+    uma (b[0] / 2) % 2 == 1:
+        buy 0
+    b[0] = (b[0] / 4) * 4 + 3
+    uma ak_mn[0] >= ak_mc[0]:
+        uma ak_ovf[0] == 0:
+            ak_ovf[0] = 1
+            write(2, "akha：标记栈溢出\n", 23)
+        buy 0
+    ms = ak_mk[0]
+    ms[ak_mn[0]] = b
+    ak_mn[0] = ak_mn[0] + 1
+    buy 1
+
+# 候选值可能是块起点，也可能是载荷起点（akha 返回的就是载荷）
+ino ak_markv(ude v):
+    uma ak_try(v) == 1:
+        buy 1
+    uma v < ak_hb[0] + 16:
+        buy 0
+    buy ak_try(v - 16)
+
+ino ak_drain():
+    ude* ms
+    ude* b
+    ino n
+    ino i
+    ms = ak_mk[0]
+    nge ak_mn[0] > 0:
+        ak_mn[0] = ak_mn[0] - 1
+        b = ms[ak_mn[0]]
+        n = (b[0] / 4) * 2
+        i = 0
+        nge i < n:
+            ak_markv(b[i + 2])
+            i = i + 1
+    buy 0
+
+# 根：栈（保守扫）+ 编译器登记过的全局
+ino ak_roots():
+    ude lo
+    ude hi
+    ude p
+    ino i
+    ino k
+    lo = &lo
+    hi = ak_sp[0]
+    uma hi == 0:
+        hi = lo + 8192
+    nge lo < hi:
+        ak_markv(ak_ld(lo))
+        lo = lo + 8
+    i = 0
+    nge i < ak_rn[0]:
+        p = ak_ra[i]
+        k = 0
+        nge k + 8 <= ak_rl[i]:
+            ak_markv(ak_ld(p + k))
+            k = k + 8
+        i = i + 1
+    ak_drain()
+    buy 0
+
+# 清扫：按地址顺序走一遍，没标记的块连成一段空闲块（顺带合并），重建空闲表
+ino ak_sweep():
+    ude b
+    ude tail
+    ude head
+    ino i
+    ino sz
+    ino run
+    ino roff
+    ino rsz
+    b = ak_hb[0]
+    i = 0
+    run = 0
+    roff = 0
+    rsz = 0
+    head = 0
+    tail = 0
+    nge i < ak_hu[0]:
+        sz = (ak_ld(b + i) / 4) * 16
+        uma ak_ld(b + i) % 2 == 1 && (ak_ld(b + i) / 2) % 2 == 1:
+            uma run == 1:
+                ak_st(b + roff, (rsz - 16) / 16 * 4)
+                ak_st(b + roff + 8, ak_mag[0])
+                ak_st(b + roff + 16, 0)
+                uma tail == 0:
+                    head = b + roff
+                kun:
+                    ak_st(tail + 16, b + roff)
+                tail = b + roff
+                run = 0
+        kun:
+            uma run == 1:
+                ak_st(b + i + 8, 0)
+                rsz = rsz + 16 + sz
+            kun:
+                run = 1
+                roff = i
+                rsz = 16 + sz
+        i = i + 16 + sz
+    uma run == 1:
+        ak_st(b + roff, (rsz - 16) / 16 * 4)
+        ak_st(b + roff + 8, ak_mag[0])
+        ak_st(b + roff + 16, 0)
+        uma tail == 0:
+            head = b + roff
+        kun:
+            ak_st(tail + 16, b + roff)
+    ak_hf[0] = head
+    buy 0
+
+ino ak_collect():
+    ude b
+    ino i
+    uma ak_ok[0] == 0:
+        buy 0
+    b = ak_hb[0]
+    # 清标记
+    i = 0
+    nge i < ak_hu[0]:
+        uma ak_ld(b + i) % 2 == 1:
+            ak_st(b + i, (ak_ld(b + i) / 4) * 4 + 1)
+        i = i + 16 + (ak_ld(b + i) / 4) * 16
+    ak_mn[0] = 0
+    ak_roots()
+    ak_sweep()
+    buy 0
+
+# 空闲表首次适配（nb 是载荷字节，16 的倍数）
+ude ak_fit(ino nb):
+    ude* cur
+    ude* prev
+    ude* nx
+    ude* nb2
+    ino sz
+    prev = 0
+    cur = ak_hf[0]
+    nge cur != 0:
+        # 防御：空闲表里的指针必须在竞技场范围内、16 字节对齐。真出了野指针
+        # （历史上是"块头没标在用 → 被清扫并进空闲段"那种内存被写花），
+        # 这里就当到底收手：宁可少用一点空闲空间，也别在 GC 自己身上崩。
+        uma cur < ak_hb[0] || cur >= ak_hb[0] + ak_hu[0] || (cur - ak_hb[0]) % 16 != 0:
+            buy 0
+        sz = (cur[0] / 4) * 16
+        uma sz >= nb:
+            nx = ak_ld(cur + 16)
+            uma sz >= nb + 32:
+                cur[0] = nb / 16 * 4 + 1
+                nb2 = cur + 16 + nb
+                nb2[0] = (sz - nb - 16) / 16 * 4
+                nb2[1] = ak_mag[0]
+                ak_st(nb2 + 16, nx)
+                uma prev == 0:
+                    ak_hf[0] = nb2
+                kun:
+                    ak_st(prev + 16, nb2)
+            kun:
+                # 小块（剩余不够再切一刀）：整块给出去。**这里必须把"在用"位置 1**——
+                # 以前只从空闲表里摘下来、块头还留着"空闲"标记，于是下一次 ak_sweep
+                # 把它当垃圾并进空闲段，别处再分配就踩到同一个地址（内存被写花，
+                # 崩在随机的函数里，比如 ak_fit 自己走空闲表时读到野指针）。
+                cur[0] = sz / 16 * 4 + 1
+                uma prev == 0:
+                    ak_hf[0] = nx
+                kun:
+                    ak_st(prev + 16, nx)
+            buy cur
+        prev = cur
+        cur = ak_ld(cur + 16)
+    buy 0
+
+ude ak_bump(ino nb):
+    ude* b
+    uma ak_hu[0] + 16 + nb > ak_hs[0]:
+        buy 0
+    b = ak_hb[0] + ak_hu[0]
+    b[0] = nb / 16 * 4 + 1
+    b[1] = ak_mag[0]
+    ak_hu[0] = ak_hu[0] + 16 + nb
+    buy b
+
+ude ak_new(ino nb):
+    ude* b
+    uma ak_init() == 0:
+        buy 0
+    b = ak_fit(nb)
+    uma b != 0:
+        buy b
+    b = ak_bump(nb)
+    uma b != 0:
+        buy b
+    ak_collect()
+    b = ak_fit(nb)
+    uma b != 0:
+        buy b
+    b = ak_bump(nb)
+    uma b != 0:
+        buy b
+    uma ak_oom[0] == 0:
+        ak_oom[0] = 1
+        write(2, "akha：堆内存用完了\n", 26)
+    buy 0
+
+# akha(n)：要 n 字节（清零、16 对齐）；0 = 没要到
+ude akha(ino n):
+    ude* b
+    ino nb
+    uma n <= 0:
+        buy 0
+    nb = (n + 15) / 16 * 16
+    b = ak_new(nb)
+    uma b == 0:
+        buy 0
+    ak_zero(b + 16, nb)
+    buy b + 16
+
+# ================ khu：把一块堆内存改成别的长度 ================
+# khu(p, n)：p 是 akha/khu 拿到的载荷地址，n 是想要的新载荷字节数。
+#   * 已经够大（n <= 现有长度）就不动，原样返回 p——**不会**缩块；
+#   * 这块正好在竞技场末尾、场地还够，就原地长高（不搬家，翻倍循环里一次都不搬）；
+#   * 否则另要一块、把旧内容拷过去、把旧块还给堆（清 MAGIC，下一次清扫并进空闲表；
+#     要是旧块本来就在末尾，直接把高水位退回来）；
+#   * 失败给 0：**这时 p 那块还在**，别把它弄丢了。
+# 新长出来的部分清零（akha 的规矩：她给的内存一开始总是干净的）。
+ude khu(ude p, ino n):
+    ude* b
+    ude* np
+    ino old
+    ino nb
+    ino i
+    uma p == 0:
+        buy akha(n)
+    uma n <= 0:
+        buy 0
+    b = p - 16
+    # 两块都要查：①在竞技场范围内 ②MAGIC 对得上 ③块头还写着"在用"。
+    # 空闲块也留着 MAGIC（那是空闲表自己的约定），只查 MAGIC 的话，同一个地址
+    # 被释放两次就会把整块重复挂进空闲表 —— 之后两处拿到同一个地址，内存被写花，
+    # 崩在随机的函数里（历史上就是崩在 ak_fit 走空闲表时）。
+    uma b < ak_hb[0] || b >= ak_hb[0] + ak_hu[0]:
+        buy 0
+    uma ak_ld(b + 8) != ak_mag[0] || ak_ld(b) % 2 != 1:
+        buy 0
+    old = (ak_ld(b) / 4) * 16
+    nb = (n + 15) / 16 * 16
+    uma nb <= old:
+        buy p
+    uma b + 16 + old == ak_hb[0] + ak_hu[0] && ak_hu[0] + (nb - old) <= ak_hs[0]:
+        ak_st(b, nb / 16 * 4 + 1)
+        ak_hu[0] = ak_hu[0] + (nb - old)
+        ak_zero(b + 16 + old, nb - old)
+        buy p
+    np = ak_new(nb)
+    uma np == 0:
+        buy 0
+    ak_zero(np + 16, nb)
+    i = 0
+    nge i < old:
+        ak_st(np + 16 + i, ak_ld(p + i))
+        i = i + 8
+    uma b + 16 + old == ak_hb[0] + ak_hu[0]:
+        ak_hu[0] = b - ak_hb[0]
+    kun:
+        ak_st(b + 8, 0)
+    buy np + 16
+
+# ================ cis：把一块堆内存还回去 ================
+# cis(p)：p 是 akha / khu 拿到的载荷地址，还回去之后**别再碰它**（指针自己置 0）。
+#   * 这块正好在竞技场末尾：高水位直接退回来，空间当场消失（翻倍-释放的循环里最省）；
+#   * 否则把它标成空闲块、接进空闲表，下一次 akha 就能原地复用；
+#   * 相邻的空闲块要到下一次清扫才合并（清扫本来就把空闲表整个重建一遍）。
+#   * 还回来的内存不清零、也不登记"谁还过"——还了就是还了，别再摸。
+ino cis(ude p):
+    ude* b
+    ino old
+    uma p == 0:
+        buy 0
+    uma ak_ok[0] == 0:
+        buy 0
+    b = p - 16
+    # 同上：范围 + MAGIC + "在用"三件一起查，否则就是重复释放
+    uma b < ak_hb[0] || b >= ak_hb[0] + ak_hu[0]:
+        buy 0
+    uma ak_ld(b + 8) != ak_mag[0] || ak_ld(b) % 2 != 1:
+        buy 0
+    old = (ak_ld(b) / 4) * 16
+    uma b + 16 + old == ak_hb[0] + ak_hu[0]:
+        ak_hu[0] = b - ak_hb[0]
+        buy 0
+    ak_st(b, old / 16 * 4)
+    ak_st(b + 8, ak_mag[0])
+    ak_st(b + 16, ak_hf[0])
+    ak_hf[0] = b
+    buy 0
+
+# 编译器在 main 序言里对每个全局变量调用一次：把它的地址和字节数登记成 GC 根
+ino ael_gcr(ude a, ino n):
+    ino i
+    i = ak_rn[0]
+    uma i >= 16384:
+        uma ak_govf[0] == 0:
+            ak_govf[0] = 1
+            bha("ael_gcr：全局根超过上限（后面没登记上的全局不是 GC 根，它们的堆块会被扫掉）\n")
+        buy 0
+    ak_ra[i] = a
+    ak_rl[i] = n
+    ak_rn[0] = i + 1
+    buy 0
+
+# ---- 输出 ----
+ino bal(ude v):
+    ngi:
+        printf("%ld\n", v)
+    buy 0
+
+ino nud(ude v):
+    ngi:
+        printf("%ld", v)
+    buy 0
+
+ino bha(uhl* s):
+    ngi:
+        printf("%s", s)
+    buy 0
+
+# cha：把 " \ 换行 转义后再写（生成 Swift 字符串字面量时用），和 runtime.s 的 _cha 一致
+ino cha(uhl* s):
+    ino i
+    ino c
+    ino n
+    uhl two[4]
+    i = 0
+    nge s[i] != 0:
+        c = s[i]
+        n = 1
+        two[0] = c
+        uma c == 34 || c == 92:
+            two[0] = 92
+            two[1] = c
+            n = 2
+        kun:
+            uma c == 10:
+                two[0] = 92
+                two[1] = 110
+                n = 2
+        ngi:
+            putchar(two[0])
+            uma n > 1:
+                putchar(two[1])
+        i = i + 1
+    buy 0
+
+# ---- 浮点：位型仍放整数寄存器，算术走 SSE 内建（§2.9）----
+ino guq(ude n):
+    buy guqula(n)
+
+ino phe(nta d):
+    buy phendula(d)
+
+ino fadd(nta a, nta b):
+    buy engeza(a, b)
+
+ino fsub(nta a, nta b):
+    buy susa(a, b)
+
+ino fmul(nta a, nta b):
+    buy phinda(a, b)
+
+ino fdiv(nta a, nta b):
+    buy hlukanisa(a, b)
+
+ino fneg(nta a):
+    buy nega(a)
+
+ino flt(nta a, nta b):
+    uma fanisa(a, b) < 0:
+        buy 1
+    buy 0
+
+ino fle(nta a, nta b):
+    uma fanisa(a, b) <= 0:
+        buy 1
+    buy 0
+
+ino fgt(nta a, nta b):
+    uma fanisa(a, b) > 0:
+        buy 1
+    buy 0
+
+ino fge(nta a, nta b):
+    uma fanisa(a, b) >= 0:
+        buy 1
+    buy 0
+
+ino feq(nta a, nta b):
+    uma fanisa(a, b) == 0:
+        buy 1
+    buy 0
+
+ino fne(nta a, nta b):
+    uma fanisa(a, b) != 0:
+        buy 1
+    buy 0
+
+# fra：放大 1e6 取整再补 6 位（和 printf("%f") 在常见范围一致）
+ino fra(nta v):
+    uhl b[64]
+    ude n
+    ude fp
+    ino neg
+    ino k
+    ino l
+    neg = 0
+    uma fanisa(v, guqula(0)) < 0:
+        neg = 1
+        v = nega(v)
+    n = phendula(phinda(v, guqula(1000000)))
+    imi(&b, "")
+    uma neg == 1:
+        hla(&b, "-")
+    fak(&b, n / 1000000)
+    hla(&b, ".")
+    fp = n % 1000000
+    k = 100000
+    nge k > 0:
+        l = bud(&b)
+        bek(&b, l, 48 + fp / k)
+        bek(&b, l + 1, 0)
+        fp = fp - (fp / k) * k
+        k = k / 10
+    bha(&b)
+    bha("\n")
+    buy 0
+
+# ---- 字节串 ----
+ino bud(uhl* s):
+    ino i
+    uma s == 0:
+        buy 0
+    i = 0
+    nge s[i] != 0:
+        i = i + 1
+    buy i
+
+ino khi(uhl* s, ino i):
+    buy s[i]
+
+ino bek(uhl* s, ino i, ino b):
+    ude* q
+    ude w
+    ude m
+    ino k
+    uma s == 0:
+        ngi:
+            write(2, "bek(NULL)\n", 12)
+        buy 0
+    # 一次读改写所在 8 字节里的那 1 个字节，不发 mov byte ptr。
+    # 自举期间（用还带字节存编码缺陷的旧编译器编这一代）只有 8 字节读写是可靠的；
+    # 这样 bek 在任何一代产物里都等价于真正的字节存，不会顺手清掉后面 7 字节。
+    k = i - (i / 8) * 8
+    m = (b & 255) << (k * 8)
+    q = s + (i - k)
+    w = q[0]
+    w = (w - (w & (255 << (k * 8)))) + m
+    q[0] = w
+    buy 0
+
+ino imi(uhl* d, uhl* s):
+    ino i
+    i = 0
+    nge s[i] != 0:
+        bek(d, i, s[i])
+        i = i + 1
+    bek(d, i, 0)
+    buy i
+
+ino hla(uhl* d, uhl* s):
+    ino i
+    ino j
+    i = 0
+    nge d[i] != 0:
+        i = i + 1
+    j = 0
+    nge s[j] != 0:
+        bek(d, i, s[j])
+        i = i + 1
+        j = j + 1
+    bek(d, i, 0)
+    buy i
+
+ino aeq(uhl* a, uhl* b):
+    ino i
+    i = 0
+    nge a[i] != 0 && b[i] != 0:
+        uma a[i] != b[i]:
+            buy 0
+        i = i + 1
+    uma a[i] == b[i]:
+        buy 1
+    buy 0
+
+# 把十进制整数追加到缓冲末尾，返回新的长度
+ino fak(uhl* d, ude v):
+    uhl tmp[24]
+    ino i
+    ino j
+    ino neg
+    i = 0
+    nge d[i] != 0:
+        i = i + 1
+    neg = 0
+    uma v < 0:
+        neg = 1
+        v = 0 - v
+    j = 0
+    uma v == 0:
+        tmp[0] = 48
+        j = 1
+    nge v > 0:
+        tmp[j] = v - (v / 10) * 10 + 48
+        j = j + 1
+        v = v / 10
+    uma neg == 1:
+        d[i] = 45
+        i = i + 1
+    j = j - 1
+    nge j >= 0:
+        d[i] = tmp[j]
+        i = i + 1
+        j = j - 1
+    d[i] = 0
+    buy i
+
+# ---- bis：128 位无符号整数的肢运算（16 字节 = 低肢 + 高肢）----
+# 全部用 ude（64 位无符号）手算，不依赖任何 128 位原生指令。
+# 约定：函数第一个参数是结果地址，其余是操作数地址；返回值 0。
+
+# ude 的 < > 在 s1 里是带符号比较（2^63 会当成负数）。这里把最高位异或掉，
+# 把无符号大小关系映射到带符号区间，才是真的「按 128 位无符号比」。
+ino u_lt(ude x, ude y):
+    uma x < y:
+        buy 1
+    buy 0
+
+ino u_ge(ude x, ude y):
+    uma x >= y:
+        buy 1
+    buy 0
+
+ino bis_add(bis* d, bis* a, bis* b):
+    ude* p
+    ude* q
+    ude* r
+    ude lo
+    ude hi
+    p = d
+    q = a
+    r = b
+    lo = q[0] + r[0]
+    hi = q[1] + r[1]
+    uma u_lt(lo, q[0]) == 1:
+        hi = hi + 1
+    p[0] = lo
+    p[1] = hi
+    buy 0
+
+ino bis_sub(bis* d, bis* a, bis* b):
+    ude* p
+    ude* q
+    ude* r
+    ude lo
+    ude hi
+    p = d
+    q = a
+    r = b
+    lo = q[0] - r[0]
+    hi = q[1] - r[1]
+    uma u_lt(q[0], r[0]) == 1:
+        hi = hi - 1
+    p[0] = lo
+    p[1] = hi
+    buy 0
+
+ino bis_mul(bis* d, bis* a, bis* b):
+    ude* p
+    ude* q
+    ude* r
+    ude alo
+    ude ahi
+    ude blo
+    ude bhi
+    ude slo
+    ude shx
+    ude lo
+    ude hi
+    ude bit
+    ude t
+    ino i
+    p = d
+    q = a
+    r = b
+    alo = q[0]
+    ahi = q[1]
+    blo = r[0]
+    bhi = r[1]
+    slo = alo
+    shx = ahi
+    lo = 0
+    hi = 0
+    i = 0
+    nge i < 128:
+        uma i < 64:
+            bit = (blo >> i) & 1
+        kun:
+            t = i - 64
+            bit = (bhi >> t) & 1
+        uma bit == 1:
+            t = lo + slo
+            uma u_lt(t, lo) == 1:
+                hi = hi + shx + 1
+            kun:
+                hi = hi + shx
+            lo = t
+        shx = (shx << 1) | (slo >> 63)
+        slo = slo << 1
+        i = i + 1
+    p[0] = lo
+    p[1] = hi
+    buy 0
+
+# 无符号长除法：128 次「余数左移 + 试减」，商按位填回去
+ino bis_divmod(bis* dq, bis* dr, bis* a, bis* b):
+    ude* p
+    ude* s
+    ude* q
+    ude* r
+    ude alo
+    ude ahi
+    ude blo
+    ude bhi
+    ude rlo
+    ude rhi
+    ude qlo
+    ude qhi
+    ude bit
+    ude t
+    ino i
+    p = dq
+    s = dr
+    q = a
+    r = b
+    alo = q[0]
+    ahi = q[1]
+    blo = r[0]
+    bhi = r[1]
+    rlo = 0
+    rhi = 0
+    qlo = 0
+    qhi = 0
+    uma blo == 0 && bhi == 0:
+        p[0] = 0
+        p[1] = 0
+        s[0] = 0
+        s[1] = 0
+        buy 0
+    i = 127
+    nge i >= 0:
+        rhi = (rhi << 1) | (rlo >> 63)
+        rlo = rlo << 1
+        uma i < 64:
+            bit = (alo >> i) & 1
+        kun:
+            t = i - 64
+            bit = (ahi >> t) & 1
+        rlo = rlo | bit
+        uma u_lt(rhi, bhi) == 0:
+            uma rhi == bhi:
+                uma u_ge(rlo, blo) == 1:
+                    t = 1
+                kun:
+                    t = 0
+            kun:
+                t = 1
+        kun:
+            t = 0
+        uma t == 1:
+            t = rlo - blo
+            uma u_lt(rlo, blo) == 1:
+                rhi = rhi - bhi - 1
+            kun:
+                rhi = rhi - bhi
+            rlo = t
+            uma i < 64:
+                qlo = qlo | (1 << i)
+            kun:
+                t = i - 64
+                qhi = qhi | (1 << t)
+        i = i - 1
+    p[0] = qlo
+    p[1] = qhi
+    s[0] = rlo
+    s[1] = rhi
+    buy 0
+
+# 有符号除：商符号 = 两操作数符号异或；先取绝对值走无符号长除，再按号取补。
+# 除零：沿用无符号档，商 / 余数都置 0，不 trap（调用方自己保证除数非 0）。
+# MIN / -1：abs(MIN) 回绕成 MIN，不做溢出检查，结果按两肢回绕返回，属未定义行为。
+ino bis_div(bis* d, bis* a, bis* b):
+    bis ua
+    bis ub
+    bis uq
+    bis ur
+    ino sa
+    ino sb
+    bis_abs(&ua, a)
+    bis_abs(&ub, b)
+    bis_divmod(&uq, &ur, &ua, &ub)
+    sa = bis_isneg(a)
+    sb = bis_isneg(b)
+    uma sa != sb:
+        bis_neg(d, &uq)
+    kun:
+        bis_copy(d, &uq)
+    buy 0
+
+# 有符号取模：余数符号跟被除数；绝对值无符号求余后，被除数为负再取补。
+ino bis_mod(bis* d, bis* a, bis* b):
+    bis ua
+    bis ub
+    bis uq
+    bis ur
+    ino sa
+    bis_abs(&ua, a)
+    bis_abs(&ub, b)
+    bis_divmod(&uq, &ur, &ua, &ub)
+    sa = bis_isneg(a)
+    uma sa == 1:
+        bis_neg(d, &ur)
+    kun:
+        bis_copy(d, &ur)
+    buy 0
+
+ino bis_and(bis* d, bis* a, bis* b):
+    ude* p
+    ude* q
+    ude* r
+    p = d
+    q = a
+    r = b
+    p[0] = q[0] & r[0]
+    p[1] = q[1] & r[1]
+    buy 0
+
+ino bis_or(bis* d, bis* a, bis* b):
+    ude* p
+    ude* q
+    ude* r
+    p = d
+    q = a
+    r = b
+    p[0] = q[0] | r[0]
+    p[1] = q[1] | r[1]
+    buy 0
+
+ino bis_xor(bis* d, bis* a, bis* b):
+    ude* p
+    ude* q
+    ude* r
+    p = d
+    q = a
+    r = b
+    p[0] = q[0] ^ r[0]
+    p[1] = q[1] ^ r[1]
+    buy 0
+
+ino bis_not(bis* d, bis* a):
+    ude* p
+    ude* q
+    p = d
+    q = a
+    p[0] = q[0] ^ 18446744073709551615
+    p[1] = q[1] ^ 18446744073709551615
+    buy 0
+
+ino bis_neg(bis* d, bis* a):
+    ude* p
+    ude* q
+    ude lo
+    ude hi
+    p = d
+    q = a
+    lo = (q[0] ^ 18446744073709551615) + 1
+    hi = q[1] ^ 18446744073709551615
+    uma lo == 0:
+        hi = hi + 1
+    p[0] = lo
+    p[1] = hi
+    buy 0
+
+# 128 位复制：d = a
+ino bis_copy(bis* d, bis* a):
+    ude* p
+    ude* q
+    p = d
+    q = a
+    p[0] = q[0]
+    p[1] = q[1]
+    buy 0
+
+# 符号位：高肢 bit63（1 = 负数）
+ino bis_isneg(bis* a):
+    ude* q
+    q = a
+    buy q[1] >> 63
+
+# 绝对值：负数取补；MIN 取补仍是 MIN（两肢回绕，不 trap）
+ino bis_abs(bis* d, bis* a):
+    uma bis_isneg(a) == 1:
+        bis_neg(d, a)
+    kun:
+        bis_copy(d, a)
+    buy 0
+
+# 逻辑左移：n >= 128 直接清零；n < 64 时两肢互相补位
+ino bis_shl(bis* d, bis* a, ude n):
+    ude* p
+    ude* q
+    ude lo
+    ude hi
+    ude t
+    p = d
+    q = a
+    lo = q[0]
+    hi = q[1]
+    uma n >= 128:
+        lo = 0
+        hi = 0
+    kun:
+        uma n >= 64:
+            t = n - 64
+            hi = lo << t
+            lo = 0
+        kun:
+            uma n == 0:
+                lo = lo
+            kun:
+                hi = (hi << n) | (lo >> (64 - n))
+                lo = lo << n
+    p[0] = lo
+    p[1] = hi
+    buy 0
+
+# 逻辑右移（无符号）：高位补 0；显式留给无符号 bis 入口
+ino bis_shru(bis* d, bis* a, ude n):
+    ude* p
+    ude* q
+    ude lo
+    ude hi
+    ude t
+    p = d
+    q = a
+    lo = q[0]
+    hi = q[1]
+    uma n >= 128:
+        lo = 0
+        hi = 0
+    kun:
+        uma n >= 64:
+            t = n - 64
+            lo = hi >> t
+            hi = 0
+        kun:
+            uma n == 0:
+                lo = lo
+            kun:
+                lo = (lo >> n) | (hi << (64 - n))
+                hi = hi >> n
+    p[0] = lo
+    p[1] = hi
+    buy 0
+
+# 算术右移：高肢 bit63 补符号位；>=64 / >=128 按符号位填全 0 或全 1
+ino bis_shr(bis* d, bis* a, ude n):
+    ude* p
+    ude* q
+    ude lo
+    ude hi
+    ude t
+    ude sign
+    p = d
+    q = a
+    lo = q[0]
+    hi = q[1]
+    sign = hi >> 63
+    uma n >= 128:
+        uma sign == 1:
+            lo = 18446744073709551615
+            hi = 18446744073709551615
+        kun:
+            lo = 0
+            hi = 0
+    kun:
+        uma n >= 64:
+            t = n - 64
+            uma t == 0:
+                lo = hi
+                uma sign == 1:
+                    hi = 18446744073709551615
+                kun:
+                    hi = 0
+            kun:
+                uma sign == 1:
+                    lo = (hi >> t) | (18446744073709551615 << (64 - t))
+                    hi = 18446744073709551615
+                kun:
+                    lo = hi >> t
+                    hi = 0
+        kun:
+            uma n == 0:
+                lo = lo
+            kun:
+                lo = (lo >> n) | (hi << (64 - n))
+                uma sign == 1:
+                    hi = (hi >> n) | (18446744073709551615 << (64 - n))
+                kun:
+                    hi = hi >> n
+    p[0] = lo
+    p[1] = hi
+    buy 0
+
+# 比大小：-1 / 0 / 1（有符号 128 位）。高肢翻掉 bit63 后，
+# 有符号大小关系就映射成无符号序，直接复用下面的无符号比较。
+ino bis_cmp(bis* a, bis* b):
+    ude* q
+    ude* r
+    ude qa
+    ude qb
+    q = a
+    r = b
+    qa = q[1] ^ 9223372036854775808
+    qb = r[1] ^ 9223372036854775808
+    uma u_lt(qa, qb) == 0 && qa != qb:
+        buy 1
+    uma u_lt(qa, qb) == 1:
+        buy 0 - 1
+    uma u_lt(q[0], r[0]) == 0 && q[0] != r[0]:
+        buy 1
+    uma u_lt(q[0], r[0]) == 1:
+        buy 0 - 1
+    buy 0

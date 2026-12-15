@@ -1,0 +1,9 @@
+# B3：借出去（p = &x）之后又直接写 x
+ino main():
+    ino x
+    ude* p
+    x = 1
+    p = &x
+    x = 2
+    bal(p[0])
+    buy 0

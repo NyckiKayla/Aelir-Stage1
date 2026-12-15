@@ -1,0 +1,7 @@
+# 越界写：开 AELIR_BOUNDS=1 编译时必须被抓住（退出码非 0、stderr 有“越界”）
+ino main():
+    ino a[4]
+    a[0] = 1
+    a[7] = 2
+    bal(a[0])
+    buy 0

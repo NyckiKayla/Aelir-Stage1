@@ -1,0 +1,32 @@
+# pro 循环变量会走到数组长度之外（上界 / 下界两种）
+ino f1():
+    ino a[4]
+    ino i
+    a[0] = 1
+    pro i kwa 0, 8:
+        a[i] = 1
+    buy 0
+
+ino f2():
+    ino a[4]
+    ino i
+    a[0] = 2
+    pro i kwa 6, 8:
+        a[i] = 2
+    buy 0
+
+ino f3():
+    ino a[4]
+    ino i
+    a[0] = 3
+    i = 0
+    nge i < 8:
+        a[i] = 3
+        i = i + 1
+    buy 0
+
+ino main():
+    f1()
+    f2()
+    f3()
+    buy 0

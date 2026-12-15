@@ -1,0 +1,8 @@
+# fih 私有类型：只有本文件能用
+fih isa thing:
+    ino v
+
+ino priv_type_pub(ino q):
+    isa thing t
+    t.v = q
+    buy t.v

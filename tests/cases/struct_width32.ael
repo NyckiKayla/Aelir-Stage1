@@ -1,0 +1,34 @@
+# 4 字节标量：Aelir 没有 u32/i32，靠「宽度超过类型」合成——
+#   uhl x: 32 = 无符号 4 字节，fus x: 32 = 有符号 4 字节
+# 未 packed 按 4 对齐、packed 就接着上一个位往下挤。
+isa U:
+    uhl c
+    uhl u: 32
+    fus s: 32
+    uhl d
+pac isa V:
+    uhl c
+    uhl u: 32
+    fus s: 32
+    uhl d
+
+ino main():
+    bal(mag(U))
+    isa U a
+    bal(&a.u - &a)
+    bal(&a.s - &a)
+    bal(&a.d - &a)
+    a.u = 4294967295
+    a.s = -123456
+    bal(a.u)
+    bal(a.s)
+    bal(mag(V))
+    isa V b
+    bal(&b.u - &b)
+    bal(&b.s - &b)
+    bal(&b.d - &b)
+    b.u = 4294967295
+    b.s = -123456
+    bal(b.u)
+    bal(b.s)
+    buy 0

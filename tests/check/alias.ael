@@ -1,0 +1,16 @@
+# 别名：q = p 之后 q 也指向同一处
+ino pick():
+    ino x
+    ude* p
+    ude* q
+    x = 1
+    p = &x
+    q = p
+    x = 2
+    buy q
+
+ino main():
+    ude* r
+    r = pick()
+    bal(r[0])
+    buy 0

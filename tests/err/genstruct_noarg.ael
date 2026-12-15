@@ -1,0 +1,7 @@
+# 泛型结构体必须写明类型实参（阶段 Z7）
+isa Vec kuz T:
+    T x
+
+ino main():
+    isa Vec v
+    buy 0

@@ -1,0 +1,37 @@
+# lib/str：字节串小工具
+uti "s1/lib/str.ael"
+
+ino main():
+    uhl* p
+    uhl* q
+    # 修剪（原地）并复制到堆上
+    p = dup("  你好 aelir  ")
+    bal(sul(p))
+    bha(p)
+    bha("\n")
+    q = dup("  x")
+    bal(sul(q))
+    bha(q)
+    bha("\n")
+    # 比较
+    bal(ord("abc", "abd"))
+    bal(ord("abc", "abc"))
+    bal(ord("abd", "abc"))
+    bal(ord("abc", "ab"))
+    # 前缀 / 后缀
+    bal(pre("aelir ide", "aelir"))
+    bal(pre("aelir", "xyz"))
+    bal(suf("main.ael", 8, ".ael"))
+    bal(suf("main.ael", 8, ".txt"))
+    # 查找 / 计数
+    bal(inv("hello world", "o w"))
+    bal(inv("hello", "zz"))
+    bal(inv("abcabc", "abc"))
+    bal(cnt("aXbXcX", "X"))
+    bal(cnt("aaaa", "aa"))
+    # 数字
+    bal(num("  -42xyz"))
+    bal(num("+7"))
+    bal(num("abc"))
+    bal(num("0"))
+    buy 0

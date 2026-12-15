@@ -1,0 +1,17 @@
+isa Rec:
+    ino tag
+    bis big
+    ino tail
+
+ino main():
+    isa Rec r
+    bis c
+
+    r.tag = 3
+    c = 5
+    r.big = c
+    r.tail = 9
+    c = r.big
+    bal(r.tag)
+    bal(r.tail)
+    buy 0

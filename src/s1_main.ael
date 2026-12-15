@@ -1,0 +1,426 @@
+# 编译器本体（词法 / 语法 / uti 展开 / 汇编器 / IR / 借用检查）都在这一个文件里
+uti "compiler.ael"
+
+# ---- 阶段计时（AELIR_TIME=1）------------------------------------------------
+# clock_gettime(CLOCK_MONOTONIC)：timespec 两个 8 字节、没有 padding，
+# 不像 gettimeofday 的 timeval（tv_usec 只有 4 字节，按 8 字节读会读到垃圾）
+nga ino clock_gettime(ino, ude)
+# 解析十进制/0x 十六进制基址（不用 libc 的 strtoull）
+ino s1_u(uhl* s):
+    ino i
+    ino v
+    ino b
+    i = 0
+    b = 10
+    uma s[0] == 48 && (s[1] == 120 || s[1] == 88):
+        b = 16
+        i = 2
+    v = 0
+    nge s[i] != 0:
+        uma s[i] >= 48 && s[i] <= 57:
+            v = v * b + s[i] - 48
+        kun:
+            uma s[i] >= 97 && s[i] <= 102:
+                v = v * b + s[i] - 87
+            kun:
+                uma s[i] >= 65 && s[i] <= 70:
+                    v = v * b + s[i] - 55
+        i = i + 1
+    buy v
+
+ino tm_us():
+    ino ts[2]
+    clock_gettime(6, &ts)
+    buy ts[0] * 1000000 + ts[1] / 1000
+
+ino tm_on():
+    ino v
+    v = 0
+    ngi:
+        v = getenv("AELIR_TIME")
+    uma v == 0:
+        buy 0
+    buy 1
+
+ino tm_rep(uhl* what, ino t0):
+    ino t1
+    uma tm_on() == 0:
+        buy 0
+    t1 = tm_us()
+    bha("  ")
+    bha(what)
+    bha(" ")
+    nud(t1 - t0)
+    bha(" us\n")
+    buy 0
+
+ino main():
+    ude sbuf
+    ude abuf
+    ude bbuf
+    ude cbuf
+    uhl rt[520]
+    ino n
+    ino fd
+    ino len
+    ino k
+    ino m
+    ino exe
+    ino ker
+    ino inek
+    ino fbin
+    ino t_a
+    uhl* inp
+    uhl* outp
+    uma ina() < 3:
+        bha("用法：s1 输入.ael 输出（.s 汇编文本 / .o 目标文件 / 其它 按可执行）\n")
+        bha("      s1 --check 输入.ael     只跑前端 + IR + 借用检查（不写产物）\n")
+        bha("      s1 --ir 输入.ael        把分析用的 IR 打出来\n")
+        bha("      s1 --deps 输入.ael      只打依赖清单（主源 + 递归 uti，一行一个）\n")
+        bha("      s1 --kernel 输入.ael 输出.bin [基址]  裸机镜像（AELKIMG，无 runtime）\n")
+        bha("      s1 --feb 输入.ael 输出.feb [基址]     IEK 内核映像（type=KIMG，spec/IEK.md）\n")
+        buy 1
+    # 分析模式：--check / --ir（阶段 I）
+    uma aeq(tho(1), "--check") == 1:
+        buy s1_analysis(tho(2), 1)
+    uma aeq(tho(1), "--ir") == 1:
+        buy s1_analysis(tho(2), 0)
+    # 依赖清单（增量构建用）：只做 uti 展开，不产码
+    uma aeq(tho(1), "--deps") == 1:
+        buy s1_deps(tho(2))
+    exe = 1
+    # 裸机镜像：s1 --kernel 输入.ael 输出.bin [基址]
+    ker = 0
+    uma aeq(tho(1), "--kernel") == 1:
+        uma ina() < 4:
+            bha("用法：s1 --kernel 输入.ael 输出.bin [基址(十六进制/十进制)]\n")
+            buy 1
+        ker = 1
+        exe = 0
+        kbase[0] = 1048576
+        uma ina() >= 5:
+            kbase[0] = s1_u(tho(4))
+    # IEK 容器：s1 --iek 输入.ael 输出.ila [基址]（kind=2，无 runtime/libc）
+    inek = 0
+    uma aeq(tho(1), "--iek") == 1:
+        uma ina() < 4:
+            bha("用法：s1 --iek 输入.ael 输出.ila [基址(十六进制/十进制)]\n")
+            buy 1
+        inek = 1
+        exe = 0
+        kbase[0] = 4194304
+        uma ina() >= 5:
+            kbase[0] = s1_u(tho(4))
+    # IEK 内核映像：s1 --feb 输入.ael 输出.feb [基址]
+    fbin = 0
+    uma aeq(tho(1), "--feb") == 1:
+        uma ina() < 4:
+            bha("用法：s1 --feb 输入.ael 输出.feb [基址(十六进制/十进制)]\n")
+            buy 1
+        fbin = 1
+        exe = 0
+        kbase[0] = 2097152
+        uma ina() >= 5:
+            uma khi(tho(4), 0) == 104:
+                # 第 4 参 'h'：高半区模式，第 5 参 = 装载物理基址
+                kpbase[0] = s1_u(tho(5))
+                kbase[0] = (0 - 2145386496) + kpbase[0] - 134217728
+            kun:
+                kbase[0] = s1_u(tho(4))
+                kpbase[0] = kbase[0]
+        kun:
+            kpbase[0] = kbase[0]
+    # 32 位保护模式目标：s1 --boot32 输入.ael 输出.feb [基址]
+    # 语言级代码按 32 位发（ino 在 32 位目标上就是 32 位），汇编器走 .code32，
+    # 容器仍是 IEK（abi=3）单段 .feb。
+    uma aeq(tho(1), "--boot32") == 1:
+        uma ina() < 4:
+            bha("用法：s1 --boot32 输入.ael 输出.feb [基址(十六进制/十进制)]\n")
+            buy 1
+        fbin = 1
+        exe = 0
+        s1_b32[0] = 1
+        kbase[0] = 31744
+        uma ina() >= 5:
+            kbase[0] = s1_u(tho(4))
+        kpbase[0] = kbase[0]
+        a_bootbase[0] = kbase[0]
+    # IEK 引导扇区：s1 --boot16 输入.ael 输出.feb [基址]
+    # 不生成栈帧、默认 16 位、产物 648 字节（96 头 + 40 段表 + 512 扇区，abi=3）
+    uma aeq(tho(1), "--boot16") == 1:
+        uma ina() < 4:
+            bha("用法：s1 --boot16 输入.ael 输出.feb [基址(十六进制/十进制)]\n")
+            buy 1
+        fbin = 1
+        exe = 0
+        s1_b16[0] = 1
+        a_mp[0] = 1
+        a_mpn[0] = 0
+        a_hpass[0] = 0
+        kbase[0] = 31744
+        uma ina() >= 5:
+            kbase[0] = s1_u(tho(4))
+        kpbase[0] = kbase[0]
+        a_bootbase[0] = kbase[0]
+    uma ker == 1:
+        inp = tho(2)
+        outp = tho(3)
+    kun:
+        uma inek == 1:
+            inp = tho(2)
+            outp = tho(3)
+        kun:
+            uma fbin == 1:
+                inp = tho(2)
+                outp = tho(3)
+            kun:
+                inp = tho(1)
+                outp = tho(2)
+    uma is_suf(outp, 115) == 1:
+        exe = 0
+        s1_smode[0] = 1
+    uma is_suf(outp, 111) == 1:
+        exe = 0
+    # 输出后缀 .ila 也按 IEK 容器打包
+    uma inek == 0 && bud(outp) >= 3:
+        uma khi(outp, bud(outp) - 3) == 105 && khi(outp, bud(outp) - 2) == 108 && khi(outp, bud(outp) - 1) == 97:
+            inek = 1
+            exe = 0
+            kbase[0] = 4194304
+    ngi:
+        rtp[0] = getenv("AELIR_RT")
+    CAP_SRC[0] = 8000000
+    CAP_ASM[0] = 8000000
+    CAP_BIN[0] = 8000000
+    ngi:
+        sbuf = malloc(CAP_SRC[0])
+        abuf = malloc(CAP_ASM[0])
+        bbuf = malloc(CAP_BIN[0])
+        cbuf = malloc(CAP_BIN[0])
+    uma sbuf == 0 || abuf == 0 || bbuf == 0 || cbuf == 0:
+        bha("内存不够（起步就要几十 MB）\n")
+        buy 1
+    srcp[0] = sbuf
+    obuf[0] = abuf
+    ocap[0] = CAP_ASM[0]
+    uma exe == 1:
+        # 可执行：把运行时（runtime.ael）一起编进去
+        # 查找顺序：$AELIR_RT → 编译器所在目录 → 当前目录 → 输入文件所在目录
+        n = 0 - 1
+        uma rtp[0] != 0:
+            n = expand_file_at(rtp[0], sbuf, 0, CAP_SRC[0])
+        uma n < 0:
+            k = dir_of(tho(0), &rt)
+            hla(&rt, "/runtime.ael")
+            n = expand_file_at(&rt, sbuf, 0, CAP_SRC[0])
+        uma n < 0:
+            imi(&rt, "runtime.ael")
+            n = expand_file_at(&rt, sbuf, 0, CAP_SRC[0])
+        uma n < 0:
+            k = dir_of(inp, &rt)
+            uma k > 0:
+                hla(&rt, "/runtime.ael")
+            kun:
+                imi(&rt, "runtime.ael")
+            n = expand_file_at(&rt, sbuf, 0, CAP_SRC[0])
+        uma n < 0:
+            bha("找不到 runtime.ael：先试 $AELIR_RT，再试编译器目录、当前目录、输入文件目录\n")
+            buy 1
+        m = expand_file_at(inp, sbuf, n, CAP_SRC[0])
+        uma m < 0:
+            bha("打不开输入文件\n")
+            buy 1
+        n = n + m
+    kun:
+        n = expand_file(inp, sbuf, CAP_SRC[0])
+        uma n < 0:
+            bha("打不开输入文件\n")
+            buy 1
+    uma x_full[0] == 1:
+        bha("stage1：展开后的源码太大（超过 ")
+        nud(CAP_SRC[0])
+        bha(" 字节），把大文件拆成几个 uti 模块\n")
+        buy 1
+    s1_new_program()
+    a_dbg[0] = 0
+    t_a = tm_us()
+    load_lines(sbuf, n)
+    tokenize(sbuf)
+    tm_rep("分词", t_a)
+    uma s1err[0] > 0:
+        bha("stage1：没有写出产物\n")
+        buy 1
+    uma a_dbg[0] == 1:
+        bha("DBG src=")
+        nud(n)
+        bha(" lines=")
+        nud(nln[0])
+        bha(" tokens=")
+        nud(ntk[0])
+        bha("\n")
+    emit(".intel_syntax noprefix\n.text\n")
+    uma s1_b32[0] == 1:
+        emit(".code32\n")
+    s1_exe[0] = exe
+    t_a = tm_us()
+    parse_program()
+    tm_rep("解析+发射", t_a)
+    uma s1err[0] > 0:
+        s1_report()
+        buy 1
+    t_a = tm_us()
+    emit_strings()
+    emit_floats()
+    emit_globals()
+    tm_rep("收尾(字符串/浮点/全局)", t_a)
+    uma getenv("AELIR_DBGASM") != 0:
+        fd = open("/tmp/asmdump.s", 1537, 493)
+        uma fd >= 0:
+            write(fd, obuf[0], opos[0])
+            close(fd)
+    t_a = tm_us()
+    len = s1_peep()
+    tm_rep("压缩(peephole)", t_a)
+    uma ker == 1:
+        t_a = tm_us()
+        asm_run(obuf[0], len)
+        tm_rep("汇编", t_a)
+        uma s1err[0] > 0:
+            s1_report()
+            buy 1
+        t_a = tm_us()
+        len = raw_image(bbuf, CAP_BIN[0])
+        tm_rep("裸机镜像", t_a)
+        uma s1err[0] > 0:
+            s1_report()
+            buy 1
+        uma len == 0:
+            bha("输出太大，超出内部缓冲\n")
+            buy 1
+        ngi:
+            fd = open(outp, 1537, 493)
+            write(fd, bbuf, len)
+            close(fd)
+        bha("内核镜像 ")
+        nud(len)
+        bha(" 字节（基址 ")
+        nud(kbase[0])
+        bha("）\n")
+        buy 0
+    uma fbin == 1:
+        t_a = tm_us()
+        uma s1_b32[0] == 1 && getenv("AELIR_DBG32") != 0:
+            fd = open("/tmp/aelir32.s", 1537, 493)
+            write(fd, obuf[0], len)
+            close(fd)
+        asm_run(obuf[0], len)
+        tm_rep("汇编", t_a)
+        uma s1err[0] > 0:
+            s1_report()
+            buy 1
+        t_a = tm_us()
+        uma s1_b16[0] != 1 && s1_b32[0] != 1:
+            len = raw_image(bbuf, CAP_BIN[0])
+            uma s1err[0] > 0:
+                s1_report()
+                buy 1
+            uma len == 0:
+                bha("输出太大，超出内部缓冲\n")
+                buy 1
+        t_a = tm_us()
+        uma s1_b16[0] == 1 || s1_b32[0] == 1:
+            len = raw_feb16(cbuf, CAP_BIN[0])
+            tm_rep("IEK 引导扇区", t_a)
+        kun:
+            len = raw_feb(cbuf, CAP_BIN[0])
+            tm_rep("IEK 内核映像", t_a)
+        uma len == 0:
+            bha("输出太大，超出内部缓冲\n")
+            buy 1
+        ngi:
+            fd = open(outp, 1537, 493)
+            write(fd, cbuf, len)
+            close(fd)
+        bha("内核映像 .feb ")
+        nud(len)
+        bha(" 字节（基址 ")
+        nud(kbase[0])
+        bha("）\n")
+        buy 0
+    uma inek == 1:
+        t_a = tm_us()
+        asm_run(obuf[0], len)
+        tm_rep("汇编", t_a)
+        uma s1err[0] > 0:
+            s1_report()
+            buy 1
+        t_a = tm_us()
+        len = iek_image(bbuf, CAP_BIN[0])
+        tm_rep("IEK 容器", t_a)
+        uma s1err[0] > 0:
+            s1_report()
+            buy 1
+        uma len == 0:
+            bha("输出太大，超出内部缓冲\n")
+            buy 1
+        ngi:
+            fd = open(outp, 1537, 493)
+            write(fd, bbuf, len)
+            close(fd)
+        bha("IEK 容器 ")
+        nud(len)
+        bha(" 字节（基址 ")
+        nud(kbase[0])
+        bha("）\n")
+        buy 0
+    uma exe == 1:
+        t_a = tm_us()
+        asm_run(obuf[0], len)
+        tm_rep("汇编", t_a)
+        uma s1err[0] > 0:
+            s1_report()
+            buy 1
+        t_a = tm_us()
+        len = macho_exe(bbuf, CAP_BIN[0])
+        tm_rep("Mach-O", t_a)
+        uma len == 0:
+            bha("输出太大，超出内部缓冲（")
+            nud(CAP_BIN[0])
+            bha(" 字节）\n")
+            buy 1
+        ngi:
+            fd = open(outp, 1537, 493)
+            write(fd, bbuf, len)
+            close(fd)
+        bha("可执行文件 ")
+        nud(len)
+        bha(" 字节\n")
+        buy 0
+    uma is_obj(outp) == 1:
+        bha("汇编长度 ")
+        nud(len)
+        bha("\n")
+        asm_run(obuf[0], len)
+        uma s1err[0] > 0:
+            s1_report()
+            buy 1
+        len = macho_write(bbuf, CAP_BIN[0])
+        ngi:
+            fd = open(outp, 1537, 438)
+            write(fd, bbuf, len)
+            close(fd)
+        bha("目标文件 ")
+        nud(len)
+        bha(" 字节\n")
+        buy 0
+    ngi:
+        fd = open(outp, 1537, 438)
+        write(fd, obuf[0], len)
+        close(fd)
+    bha("汇编文本 ")
+    nud(len)
+    bha(" 字节\n")
+    buy 0
+
+# 分析模式：--check（1 = 跑借用检查）/ --ir（0 = 打印 IR）
+# 不写任何产物；编译错误原样报出来（前端报错时不再跑检查）

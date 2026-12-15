@@ -1,0 +1,11 @@
+isa point:
+    ino x
+    ino y
+
+ino main():
+    isa point p
+    p.x = 3
+    p.y = 4
+    nud(p.x)
+    nud(p.y)
+    buy 0

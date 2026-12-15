@@ -1,0 +1,41 @@
+# 动态缓冲：Aelir 没有 realloc / free，长大就是「另开一块 + 拷过去 + 丢旧块」。
+# 旧块交给 GC（纯可执行链会回收；.s / .o 链的运行时是 malloc，不回收——和以前一样）。
+#
+#   uti "s1/lib/dyn.ael"
+#
+#   aug(p, 旧字节数, 新字节数)   返回新块（清零）；失败给 0，旧块原样留着
+#   aug8(p, 旧元素数, 新元素数)  同上，但按 8 字节元素算（存整数/指针用这个）
+
+ino aug(uhl* p, ude oldn, ude newn):
+    uhl* q
+    ude n
+    ude i
+    uma newn < 1:
+        newn = 1
+    q = akha(newn)
+    uma q == 0:
+        buy 0
+    uma p != 0:
+        n = oldn
+        uma n > newn:
+            n = newn
+        i = 0
+        nge i < n:
+            q[i] = p[i]
+            i = i + 1
+    buy q
+
+ino aug8(ude* p, ude oldn, ude newn):
+    ude* q
+    ude i
+    uma newn < 1:
+        newn = 1
+    q = akha(newn * 8)
+    uma q == 0:
+        buy 0
+    uma p != 0:
+        i = 0
+        nge i < oldn && i < newn:
+            q[i] = p[i]
+            i = i + 1
+    buy q

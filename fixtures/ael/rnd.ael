@@ -1,0 +1,131 @@
+## 全 aelir 渲染：矩形 + 文本，无 C/ObjC 源码
+nga lut ael_mtldev()
+nga lut ael_setdevice(ino)
+nga lut ael_mtview(ino w, ino h)
+nga lut ael_mkdelegate()
+nga lut ael_quadbuf(ino dev)
+nga lut ael_draw_quad(ino enc, ino pipe, ino buf, ino params)
+nga lut ael_atlas(ino dev)
+nga lut ael_text(ino enc, ino pipe, ino buf, ino params)
+nga lut ael_cls(uhl* name)
+nga lut ael_sel(uhl* name)
+nga lut ael_msg(ino recv, ino sel, ino a, ino b, ino c, ino d)
+nga lut ael_winv(uhl* title, ino w, ino h, ino view)
+nga lut ael_run()
+nga lut ael_abi(ino op, ino a, ino b, ino c, ino d, ino e)
+
+ude g[24]
+
+lut aelir_frame():
+    ngi:
+        ael_abi(18, 1052948, 0, 0, 0, 0)
+        ael_abi(24, 40, 40, 200, 120, 167772160 + 2254540)
+        ael_abi(24, 280, 40, 200, 120, 167772160 + 12600619)
+        ael_abi(17, 40, 200, "aelir renders text", 24, 16777215)
+        ael_abi(17, 40, 240, "no coretext, no objc source", 20, 11184810)
+        ael_abi(17, 40, 280, "bitmap atlas from asm", 20, 11184810)
+    buy 0
+
+lut aelir_render(ude view):
+    ngi:
+        uma g[21] == 0:
+            ude dev = ael_mtldev()
+            ude nsc = ael_cls("NSString")
+            # 矩形管线
+            ude src = ael_msg(nsc, ael_sel("stringWithUTF8String:"), "#include <metal_stdlib>\nusing namespace metal;\nstruct VOut { float4 pos [[position]]; float2 local; float2 hs; float radius; float4 col; };\nstruct RP { float ox, oy, sx, sy, radius, r, g, b, a; };\nvertex VOut vr(const device float2 *corner [[buffer(0)]], constant RP &rp [[buffer(1)]], constant float2 &sz [[buffer(2)]], uint vid [[vertex_id]]) {\n  VOut o; float2 c = corner[vid];\n  float2 p = float2(rp.ox, rp.oy) + c * float2(rp.sx, rp.sy);\n  o.pos = float4(2.0f*p.x/sz.x - 1.0f, 1.0f - 2.0f*p.y/sz.y, 0.0f, 1.0f);\n  o.local = c * float2(rp.sx, rp.sy) - float2(rp.sx, rp.sy)*0.5f;\n  o.hs = float2(rp.sx, rp.sy)*0.5f; o.radius = rp.radius;\n  o.col = float4(rp.r, rp.g, rp.b, rp.a);\n  return o;\n}\nfloat sd(float2 p, float2 b, float r) { float2 q = abs(p) - b + r; return length(max(q, float2(0.0f))) + min(max(q.x, q.y), 0.0f) - r; }\nfragment float4 fr(VOut in [[stage_in]]) { float d = sd(in.local, in.hs, in.radius); float a = 1.0f - smoothstep(-0.8f, 0.8f, d); return float4(in.col.rgb * a, a); }", 0, 0, 0)
+            ude lib = ael_msg(dev, ael_sel("newLibraryWithSource:options:error:"), src, 0, 0, 0)
+            ude pdc = ael_cls("MTLRenderPipelineDescriptor")
+            ude pd = ael_msg(ael_msg(pdc, ael_sel("alloc"), 0, 0, 0, 0), ael_sel("init"), 0, 0, 0, 0)
+            ude vf = ael_msg(lib, ael_sel("newFunctionWithName:"), ael_msg(nsc, ael_sel("stringWithUTF8String:"), "vr", 0, 0, 0), 0, 0, 0)
+            ael_msg(pd, ael_sel("setVertexFunction:"), vf, 0, 0, 0)
+            ude ff = ael_msg(lib, ael_sel("newFunctionWithName:"), ael_msg(nsc, ael_sel("stringWithUTF8String:"), "fr", 0, 0, 0), 0, 0, 0)
+            ael_msg(pd, ael_sel("setFragmentFunction:"), ff, 0, 0, 0)
+            ude att = ael_msg(ael_msg(pd, ael_sel("colorAttachments"), 0, 0, 0, 0), ael_sel("objectAtIndexedSubscript:"), 0, 0, 0, 0)
+            ael_msg(att, ael_sel("setPixelFormat:"), 80, 0, 0, 0)
+            ael_msg(att, ael_sel("setBlendingEnabled:"), 1, 0, 0, 0)
+            ael_msg(att, ael_sel("setSourceRGBBlendFactor:"), 4, 0, 0, 0)
+            ael_msg(att, ael_sel("setDestinationRGBBlendFactor:"), 5, 0, 0, 0)
+            g[15] = ael_msg(dev, ael_sel("newRenderPipelineStateWithDescriptor:error:"), pd, 0, 0, 0)
+            # 文本管线
+            ude ts = ael_msg(nsc, ael_sel("stringWithUTF8String:"), "#include <metal_stdlib>\nusing namespace metal;\nstruct VOut { float4 pos [[position]]; float2 uv; float4 col; };\nstruct TP { float ox, oy, sx, sy, u0, v0, u1, v1, r, g, b, a; };\nvertex VOut vt(const device float2 *corner [[buffer(0)]], constant TP &tp [[buffer(1)]], constant float2 &sz [[buffer(2)]], uint vid [[vertex_id]]) {\n  VOut o; float2 c = corner[vid];\n  float2 p = float2(tp.ox, tp.oy) + c * float2(tp.sx, tp.sy);\n  o.pos = float4(2.0f*p.x/sz.x - 1.0f, 1.0f - 2.0f*p.y/sz.y, 0.0f, 1.0f);\n  o.uv = float2(tp.u0 + c.x*(tp.u1-tp.u0), tp.v0 + c.y*(tp.v1-tp.v0));\n  o.col = float4(tp.r, tp.g, tp.b, tp.a);\n  return o;\n}\nfragment float4 ft(VOut in [[stage_in]], texture2d<float> tex [[texture(0)]], sampler s [[sampler(0)]]) { float lum = tex.sample(s, in.uv).r; float a = 1.0f - lum; return float4(in.col.rgb * a, a); }", 0, 0, 0)
+            ude tlib = ael_msg(dev, ael_sel("newLibraryWithSource:options:error:"), ts, 0, 0, 0)
+            ude tpd = ael_msg(ael_msg(pdc, ael_sel("alloc"), 0, 0, 0, 0), ael_sel("init"), 0, 0, 0, 0)
+            ude tvf = ael_msg(tlib, ael_sel("newFunctionWithName:"), ael_msg(nsc, ael_sel("stringWithUTF8String:"), "vt", 0, 0, 0), 0, 0, 0)
+            ael_msg(tpd, ael_sel("setVertexFunction:"), tvf, 0, 0, 0)
+            ude tff = ael_msg(tlib, ael_sel("newFunctionWithName:"), ael_msg(nsc, ael_sel("stringWithUTF8String:"), "ft", 0, 0, 0), 0, 0, 0)
+            ael_msg(tpd, ael_sel("setFragmentFunction:"), tff, 0, 0, 0)
+            ude tatt = ael_msg(ael_msg(tpd, ael_sel("colorAttachments"), 0, 0, 0, 0), ael_sel("objectAtIndexedSubscript:"), 0, 0, 0, 0)
+            ael_msg(tatt, ael_sel("setPixelFormat:"), 80, 0, 0, 0)
+            ael_msg(tatt, ael_sel("setBlendingEnabled:"), 1, 0, 0, 0)
+            ael_msg(tatt, ael_sel("setSourceRGBBlendFactor:"), 4, 0, 0, 0)
+            ael_msg(tatt, ael_sel("setDestinationRGBBlendFactor:"), 5, 0, 0, 0)
+            g[16] = ael_msg(dev, ael_sel("newRenderPipelineStateWithDescriptor:error:"), tpd, 0, 0, 0)
+            # 采样器（nearest）
+            ude sdc = ael_cls("MTLSamplerDescriptor")
+            ude sd = ael_msg(ael_msg(sdc, ael_sel("alloc"), 0, 0, 0, 0), ael_sel("init"), 0, 0, 0, 0)
+            ael_msg(sd, ael_sel("setMinFilter:"), 0, 0, 0, 0)
+            ael_msg(sd, ael_sel("setMagFilter:"), 0, 0, 0, 0)
+            g[18] = ael_msg(dev, ael_sel("newSamplerStateWithDescriptor:"), sd, 0, 0, 0)
+            g[17] = ael_atlas(dev)
+            g[19] = ael_quadbuf(dev)
+            g[20] = ael_msg(dev, ael_sel("newCommandQueue"), 0, 0, 0, 0)
+            g[21] = 1
+        ude szw = ael_abi(22, 0, 0, 0, 0, 0)
+        ude szh = ael_abi(23, 0, 0, 0, 0, 0)
+        ude cb = ael_msg(g[20], ael_sel("commandBuffer"), 0, 0, 0, 0)
+        ude rp = ael_msg(view, ael_sel("currentRenderPassDescriptor"), 0, 0, 0, 0)
+        ude enc = ael_msg(cb, ael_sel("renderCommandEncoderWithDescriptor:"), rp, 0, 0, 0)
+        ude n = ael_abi(29, 0, 0, 0, 0, 0)
+        ino i = 0
+        nge i < n:
+            ude t = ael_abi(30, i, 0, 0, 0, 0)
+            uma t == 0:
+                g[0] = ael_abi(30, i, 1, 0, 0, 0)
+                g[1] = ael_abi(30, i, 2, 0, 0, 0)
+                g[2] = ael_abi(30, i, 3, 0, 0, 0)
+                g[3] = ael_abi(30, i, 4, 0, 0, 0)
+                g[4] = 0
+                g[5] = ael_abi(30, i, 5, 0, 0, 0)
+                g[6] = szw
+                g[7] = szh
+                ael_draw_quad(enc, g[15], g[19], &g)
+            uma t == 2:
+                g[0] = ael_abi(30, i, 1, 0, 0, 0)
+                g[1] = ael_abi(30, i, 2, 0, 0, 0)
+                g[2] = ael_abi(30, i, 3, 0, 0, 0)
+                g[3] = ael_abi(30, i, 4, 0, 0, 0)
+                ude packed = ael_abi(30, i, 5, 0, 0, 0)
+                g[4] = packed / 16777216
+                g[5] = packed % 16777216
+                g[6] = szw
+                g[7] = szh
+                ael_draw_quad(enc, g[15], g[19], &g)
+            uma t == 1:
+                g[0] = ael_abi(30, i, 3, 0, 0, 0)
+                g[1] = ael_abi(30, i, 1, 0, 0, 0)
+                g[2] = ael_abi(30, i, 2, 0, 0, 0)
+                g[3] = ael_abi(30, i, 4, 0, 0, 0)
+                g[4] = ael_abi(30, i, 5, 0, 0, 0)
+                g[5] = szw
+                g[6] = szh
+                g[7] = g[17]
+                g[8] = g[18]
+                ael_text(enc, g[16], g[19], &g)
+            i = i + 1
+        ael_msg(enc, ael_sel("endEncoding"), 0, 0, 0, 0)
+        ude dr = ael_msg(view, ael_sel("currentDrawable"), 0, 0, 0, 0)
+        ael_msg(cb, ael_sel("presentDrawable:"), dr, 0, 0, 0)
+        ael_msg(cb, ael_sel("commit"), 0, 0, 0, 0)
+    buy 0
+
+ino main():
+    ngi:
+        ude dev = ael_mtldev()
+        ael_setdevice(dev)
+        ude view = ael_mtview(640, 480)
+        ude del = ael_mkdelegate()
+        ael_msg(view, ael_sel("setDelegate:"), del, 0, 0, 0)
+        ael_msg(view, ael_sel("setColorPixelFormat:"), 80, 0, 0, 0)
+        ael_winv("aelir render", 640, 480, view)
+        ael_run()
+    buy 0

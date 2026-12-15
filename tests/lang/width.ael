@@ -1,0 +1,65 @@
+# 整数位宽的边界值自检（ino 现在是 64 位；tests/run.sh 比输出）
+ino g
+
+ino main():
+    ino a
+    a = 2147483647
+    bal(a)
+    bha(" ")
+    a = a + 1
+    bal(a)
+    bha(" ")
+    a = 4294967295
+    bal(a)
+    bha(" ")
+    a = a + 1
+    bal(a)
+    bha("\n")
+
+    # 负数除法/取模按 C 的语义（向零截断）
+    a = 0 - 7
+    bal(a / 2)
+    bha(" ")
+    bal(a % 2)
+    bha(" ")
+    a = 0 - 7
+    bal(a / (0 - 2))
+    bha("\n")
+
+    # 乘法与移位
+    a = 65536 * 65536
+    bal(a)
+    bha(" ")
+    a = 1
+    a = a << 40
+    bal(a)
+    bha(" ")
+    a = a >> 3
+    bal(a)
+    bha("\n")
+
+    # 比较：2^31 两侧
+    a = 2147483647
+    uma a > 0:
+        bha("pos ")
+    a = 3000000000
+    uma a > 2147483647:
+        bha("big ")
+    uma a < 0:
+        bha("neg ")
+    bha("\n")
+
+    # 全局槽同样是 64 位
+    g = 4294967296
+    uma g > 2147483647:
+        bha("glob ok\n")
+
+    # 原子操作也是 64 位
+    ato store g, 4294967295
+    ato add g, 1
+    bal(g)
+    bha(" ")
+    ato cas g, 4294967296, 7
+    bal(g)
+    bha("\n")
+    buy 0

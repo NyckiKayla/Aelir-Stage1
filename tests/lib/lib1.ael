@@ -1,0 +1,2 @@
+ino twice(ino v):
+    buy v * 2

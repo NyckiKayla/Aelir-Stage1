@@ -1,0 +1,9 @@
+ino main():
+    ino x = 3
+    uma x > 1 && x < 5:
+        bal(1)
+    uma x == 0 || x == 3:
+        bal(2)
+    uma !(x == 4):
+        bal(3)
+    buy 0

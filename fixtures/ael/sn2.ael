@@ -1,0 +1,10 @@
+ino main():
+    uhl b[64]
+    b[0] = 0
+    fak(&b, 0)
+    hla(&b, " ")
+    fak(&b, 0 - 42)
+    hla(&b, " ")
+    fak(&b, 100)
+    bha(&b)
+    buy 0

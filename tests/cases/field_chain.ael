@@ -1,0 +1,15 @@
+isa item:
+    ino id
+    isa item* next
+
+isa item* ghead
+
+ino main():
+    isa item* p
+    ghead = akha item
+    p = akha item
+    p.id = 1
+    p.next = 0
+    ghead.next = p
+    bal(ghead.next.id)
+    buy 0

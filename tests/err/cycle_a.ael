@@ -1,0 +1,4 @@
+uti "cycle_b.ael"
+
+ino a1(ino x):
+    buy x

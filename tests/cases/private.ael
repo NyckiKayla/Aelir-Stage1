@@ -1,0 +1,8 @@
+# 不同文件可以有同名 fih 私有函数（符号加文件后缀，不撞）
+uti "../lib/pv_a.ael"
+uti "../lib/pv_b.ael"
+
+ino main():
+    bal(f1())
+    bal(f2())
+    buy 0

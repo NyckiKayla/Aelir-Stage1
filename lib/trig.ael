@@ -1,0 +1,153 @@
+# 定点三角函数 (纯 Aelir, 无宿主 lib 调用)
+# tsin[i] = sin(i°) * 256 (Q8), i = 0..90; cos 由象限对称得到。
+ino tsin[91]
+
+ino trig_init():
+    tsin[0] = 0
+    tsin[1] = 4
+    tsin[2] = 9
+    tsin[3] = 13
+    tsin[4] = 18
+    tsin[5] = 22
+    tsin[6] = 27
+    tsin[7] = 31
+    tsin[8] = 36
+    tsin[9] = 40
+    tsin[10] = 44
+    tsin[11] = 49
+    tsin[12] = 53
+    tsin[13] = 58
+    tsin[14] = 62
+    tsin[15] = 66
+    tsin[16] = 71
+    tsin[17] = 75
+    tsin[18] = 79
+    tsin[19] = 83
+    tsin[20] = 88
+    tsin[21] = 92
+    tsin[22] = 96
+    tsin[23] = 100
+    tsin[24] = 104
+    tsin[25] = 108
+    tsin[26] = 112
+    tsin[27] = 116
+    tsin[28] = 120
+    tsin[29] = 124
+    tsin[30] = 128
+    tsin[31] = 132
+    tsin[32] = 136
+    tsin[33] = 139
+    tsin[34] = 143
+    tsin[35] = 147
+    tsin[36] = 150
+    tsin[37] = 154
+    tsin[38] = 158
+    tsin[39] = 161
+    tsin[40] = 165
+    tsin[41] = 168
+    tsin[42] = 171
+    tsin[43] = 175
+    tsin[44] = 178
+    tsin[45] = 181
+    tsin[46] = 184
+    tsin[47] = 187
+    tsin[48] = 190
+    tsin[49] = 193
+    tsin[50] = 196
+    tsin[51] = 199
+    tsin[52] = 202
+    tsin[53] = 204
+    tsin[54] = 207
+    tsin[55] = 210
+    tsin[56] = 212
+    tsin[57] = 215
+    tsin[58] = 217
+    tsin[59] = 219
+    tsin[60] = 222
+    tsin[61] = 224
+    tsin[62] = 226
+    tsin[63] = 228
+    tsin[64] = 230
+    tsin[65] = 232
+    tsin[66] = 234
+    tsin[67] = 236
+    tsin[68] = 237
+    tsin[69] = 239
+    tsin[70] = 241
+    tsin[71] = 242
+    tsin[72] = 243
+    tsin[73] = 245
+    tsin[74] = 246
+    tsin[75] = 247
+    tsin[76] = 248
+    tsin[77] = 249
+    tsin[78] = 250
+    tsin[79] = 251
+    tsin[80] = 252
+    tsin[81] = 253
+    tsin[82] = 254
+    tsin[83] = 254
+    tsin[84] = 255
+    tsin[85] = 255
+    tsin[86] = 255
+    tsin[87] = 256
+    tsin[88] = 256
+    tsin[89] = 256
+    tsin[90] = 256
+
+# 归一化到 0..359
+ino trig_norm(ino d):
+    uma d < 0:
+        d = d + ((0 - d) / 360 + 1) * 360
+    uma d >= 360:
+        d = d - d / 360 * 360
+    buy d
+
+# sin(deg) Q8 (-256..256)
+ino sin_deg(ino deg):
+    ino d
+    ino q
+    ino r
+    d = trig_norm(deg)
+    q = d / 90
+    r = d - q * 90
+    uma q == 0:
+        buy tsin[r]
+    uma q == 1:
+        buy tsin[90 - r]
+    uma q == 2:
+        buy 0 - tsin[r]
+    buy 0 - tsin[90 - r]
+
+# cos(deg) Q8
+ino cos_deg(ino deg):
+    buy sin_deg(deg + 90)
+
+# 第一象限反解: y>=0, x>0, 返回 0..90 度 (二分逼近, 用 sin* x 与 cos* y 比斜率)
+ino atan_abs(ino y, ino x):
+    ino lo
+    ino hi
+    ino mid
+    lo = 0
+    hi = 90
+    nge hi - lo > 1:
+        mid = (lo + hi) / 2
+        uma sin_deg(mid) * x <= cos_deg(mid) * y:
+            lo = mid
+        kun:
+            hi = mid
+    buy lo
+
+# atan2(y, x) -> 0..359 度; y, x 为像素差 (Q0)
+ino atan2_deg(ino y, ino x):
+    uma x > 0:
+        uma y >= 0:
+            buy atan_abs(y, x)
+        buy 360 - atan_abs(0 - y, x)
+    uma x < 0:
+        uma y >= 0:
+            buy 180 - atan_abs(y, 0 - x)
+        buy 180 + atan_abs(0 - y, 0 - x)
+    uma y >= 0:
+        buy 90
+    buy 270

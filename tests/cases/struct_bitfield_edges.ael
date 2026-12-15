@@ -1,0 +1,37 @@
+# 位域边界：整宽位域当普通字段、打包位域、联合体位域、位域后面接普通字段。
+nhl U:
+    uhl a: 3
+    ino b: 20
+
+pac isa P:
+    uhl a: 3
+    uhl b: 5
+
+pac isa Q:
+    uhl a: 3
+    ino b: 20
+
+isa W:
+    uhl a: 8
+    ino b: 64
+
+ino main():
+    bal(mag(U))
+    bal(mag(P))
+    bal(mag(Q))
+    bal(mag(W))
+    isa U u
+    u.b = 5
+    bal(u.b)
+    bal(u.a)
+    isa Q q
+    q.a = 3
+    q.b = 4095
+    bal(q.a)
+    bal(q.b)
+    isa W w
+    w.a = 200
+    w.b = -5
+    bal(w.a)
+    bal(w.b)
+    buy 0

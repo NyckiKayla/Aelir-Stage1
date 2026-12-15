@@ -1,0 +1,7 @@
+# 结构体名字拼错：提示最像的类型名
+isa pt:
+    ino x
+
+ino main():
+    isa pot p
+    buy 0

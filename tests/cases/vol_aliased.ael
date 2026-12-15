@@ -1,0 +1,44 @@
+# vol 的契约：每次出现都真读一次内存。
+# 这里全部用另一个别名把内存改掉，再看 vol 读出来的是不是新值——
+# 只要编译器把上一次读的结果留在寄存器里，第二条就会打出旧值。
+vol ino G
+
+isa R:
+    vol ino f
+
+vol isa R gr
+
+vol isa R* gq
+
+ino poke(isa R* p, ino v):
+    p.f = v
+    buy 0
+
+ino main():
+    vol ino x
+    isa R r
+    ude q
+    ude w
+    x = 3
+    bal(x)
+    q = &x
+    q[0] = 9
+    bal(x)
+    r.f = 5
+    bal(r.f)
+    w = &r
+    w[0] = 11
+    bal(r.f)
+    poke(&r, 21)
+    bal(r.f)
+    G = 4
+    bal(G)
+    q = &G
+    q[0] = 7
+    bal(G)
+    gr.f = 33
+    gq = &gr
+    w = gq
+    w[0] = 44
+    bal(gr.f)
+    buy 0

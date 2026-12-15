@@ -1,0 +1,4 @@
+stage1：tests/err/undef_fn.ael：第 3 行 第 1 列
+    哦，她没学过这一招。你确定它存在？
+      nope(1)
+      ^^^^

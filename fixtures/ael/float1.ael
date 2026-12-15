@@ -1,0 +1,8 @@
+ino main():
+    nta x
+    nta y
+    x = 1.5
+    y = 2.25
+    fra(x + y)
+    bal(x < y)
+    buy 0

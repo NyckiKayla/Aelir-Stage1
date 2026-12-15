@@ -1,0 +1,4 @@
+stage1：tests/err/akha_ty.ael：第 3 行 第 10 列
+    见鬼，你连 akha 要什么都记不住？类型名，或者字节数——二选一，别再问我。
+      p = akha Foo
+               ^^^

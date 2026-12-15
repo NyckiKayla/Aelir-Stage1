@@ -1,0 +1,12 @@
+ino g[4]
+ino s
+
+ino main():
+    uhl buf[64]
+    imi(&buf, "abc")
+    g[1] = 7
+    s = 3
+    bal(g[1])
+    bal(s)
+    bal(bud(&buf))
+    buy 0

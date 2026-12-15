@@ -1,0 +1,8 @@
+# cis 还回去之后再用就是摸野指针：编译期就得报出来（阶段 Z5）
+ino main():
+    ude* a
+    a = akha(64)
+    a[0] = 7
+    cis(a)
+    bal(a[0])
+    buy 0

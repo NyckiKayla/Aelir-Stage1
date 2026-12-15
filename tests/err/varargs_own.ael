@@ -1,0 +1,6 @@
+# 自家函数不能写 ...：没有 va_ 的活法
+ino sum(ino a, ...):
+    buy a
+
+ino main():
+    buy 0

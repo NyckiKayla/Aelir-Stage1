@@ -1,0 +1,83 @@
+# 泛型函数：kuz T 声明类型参数，调用点推断或显式写 kuz 类型；按实例单态化
+isa pt:
+    ino x
+    ino y
+
+kuz T T max2(T a, T b):
+    uma a > b:
+        buy a
+    buy b
+
+kuz T ino sum_of(T* p, ino n):
+    ino i
+    ino s
+    s = 0
+    i = 0
+    nge i < n:
+        s = s + p[i]
+        i = i + 1
+    buy s
+
+kuz T ino count(T* p, ino i, ino n, T want):
+    uma i >= n:
+        buy 0
+    uma p[i] == want:
+        buy 1 + count(p, i + 1, n, want)
+    buy count(p, i + 1, n, want)
+
+kuz T ino swp(T* a, T* b):
+    T t
+    t = *a
+    *a = *b
+    *b = t
+    buy 0
+
+kuz T T fake(T v):
+    buy v
+
+kuz T ino byval(T v):
+    buy v.x + v.y
+
+kuz A kuz B ino pair_sum(A* a, B* b):
+    buy a[0] + b[0]
+
+ino main():
+    ino a[4]
+    ude u[4]
+    ude x
+    ude y
+    isa pt p
+    isa pt r
+    ude* q
+    ino i
+    i = 0
+    nge i < 4:
+        a[i] = i + 1
+        u[i] = i * 3
+        i = i + 1
+    # ① 标量：推断
+    bal(max2(3, 9))
+    bal(max2(20, 4))
+    # ② 显式类型实参
+    bal(max2(kuz uhl, 200, 30))
+    # ③ 指针形参 + 泛型局部/递归
+    bal(sum_of(&a, 4))
+    bal(sum_of(&u, 4))
+    bal(count(&a, 0, 4, 2))
+    # ④ T 类型的局部 + 解引用
+    x = 5
+    y = 8
+    swp(&x, &y)
+    bal(x)
+    bal(y)
+    # ⑤ 结构体：按值传参、整体返回
+    p.x = 3
+    p.y = 4
+    bal(byval(p))
+    r = fake(p)
+    bal(r.x + r.y)
+    # ⑥ 两个类型参数
+    q = 0
+    bal(pair_sum(&a, &a))
+    bal(mag(pt))
+    buy 0

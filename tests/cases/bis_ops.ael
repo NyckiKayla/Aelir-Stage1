@@ -1,0 +1,138 @@
+# bis（128 位）有符号语义 + 全局 bis 取址：
+#   有符号除/余（商符号异或、余数跟被除数，截断向零）
+#   算术右移（高肢 bit63 补符号位）
+#   有符号比较（高肢翻 bit63 后走无符号序）
+#   全局 bis 取址：&g 的高肢 [rip+.LgN+8] 按基址+偏移重定位
+bis g
+
+ino lo(bis* x):
+    ude* p
+    p = x
+    buy p[0]
+
+ino hi(bis* x):
+    ude* p
+    p = x
+    buy p[1]
+
+ino main():
+    bis a
+    bis b
+    bis c
+    bis mx
+    bis mn
+    ude* mp
+    ude* np
+    ude* q
+
+    # 7 / 3 = 2，7 % 3 = 1
+    a = 7
+    b = 3
+    c = a / b
+    bal(lo(&c))
+    c = a % b
+    bal(lo(&c))
+
+    # -7 / 3 = -2，-7 % 3 = -1
+    a = 7
+    a = -a
+    b = 3
+    c = a / b
+    bal(lo(&c))
+    bal(hi(&c))
+    c = a % b
+    bal(lo(&c))
+    bal(hi(&c))
+
+    # 7 / -3 = -2，7 % -3 = 1
+    a = 7
+    b = 3
+    b = -b
+    c = a / b
+    bal(lo(&c))
+    c = a % b
+    bal(lo(&c))
+
+    # -7 / -3 = 2，-7 % -3 = -1
+    a = 7
+    a = -a
+    b = 3
+    b = -b
+    c = a / b
+    bal(lo(&c))
+    c = a % b
+    bal(lo(&c))
+
+    # -1 / 1 = -1
+    a = 1
+    a = -a
+    b = 1
+    c = a / b
+    bal(lo(&c))
+
+    # 2^127-1 / 2 = 2^126-1
+    mp = &mx
+    mp[0] = 18446744073709551615
+    mp[1] = 9223372036854775807
+    b = 2
+    c = mx / b
+    bal(lo(&c))
+    bal(hi(&c))
+
+    # -2^127 >> 1 = -2^126
+    np = &mn
+    np[0] = 0
+    np[1] = 9223372036854775808
+    c = mn >> 1
+    bal(lo(&c))
+    bal(hi(&c))
+
+    # -1 算术右移 0/1/63/64/65/127，高肢全程补符号位
+    a = 1
+    a = -a
+    c = a >> 0
+    bal(lo(&c))
+    c = a >> 1
+    bal(lo(&c))
+    c = a >> 63
+    bal(lo(&c))
+    c = a >> 64
+    bal(lo(&c))
+    bal(hi(&c))
+    c = a >> 65
+    bal(lo(&c))
+    c = a >> 127
+    bal(lo(&c))
+
+    # 正数档：1 >> 63 = 0
+    a = 1
+    c = a >> 63
+    bal(lo(&c))
+
+    # 有符号比较：-1 vs 1
+    a = 1
+    a = -a
+    b = 1
+    bal(a < b)
+    bal(a > b)
+    # -2^127 < 2^127-1
+    bal(mn < mx)
+    # 0 == 0
+    a = 0
+    b = 0
+    bal(a == b)
+    # -1 < 0
+    a = 1
+    a = -a
+    b = 0
+    bal(a < b)
+
+    # 全局 bis 取址：读低肢/高肢，写高肢再读回
+    g = 12345
+    q = &g
+    bal(q[0])
+    bal(q[1])
+    q[1] = 7
+    bal(q[1])
+
+    buy 0

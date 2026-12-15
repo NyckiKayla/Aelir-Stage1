@@ -1,0 +1,9 @@
+# 常量传播：循环之外赋成常量的下标变量也能查
+ino main():
+    ino a[4]
+    ino i
+    a[0] = 1
+    i = 9
+    bal(a[i])
+    bal(a[3])
+    buy 0

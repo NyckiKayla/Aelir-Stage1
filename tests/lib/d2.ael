@@ -1,0 +1,4 @@
+uti "d4.ael"
+
+ino twice4():
+    buy four() + four()

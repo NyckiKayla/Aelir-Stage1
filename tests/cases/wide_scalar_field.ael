@@ -1,0 +1,24 @@
+# uhl x: 32 这类合成宽标量字段：位宽铺满一个 4 字节单元，就该按普通字段存取。
+# 以前被当成位域、赋值站只认得 8 字节，qword 存储会把相邻字段一起写坏
+# （cksum 写 24..31、把 seqmod 清零，下一个 % 直接 SIGFPE）。
+isa Pad:
+    uhl a: 32
+    uhl b: 32
+    uhl c: 32
+
+ino bump(isa Pad* p, ino v):
+    p.b = (p.b + v) & 0xFFFFFFFF
+    buy (p.b nje ino)
+
+ino main():
+    isa Pad q
+    q.a = 0
+    q.c = 7
+    q.b = 300
+    bal(bump(&q, 5))
+    bal((q.a nje ino))
+    bal((q.b nje ino))
+    bal((q.c nje ino))
+    q.b = 1126
+    bal((q.b nje ino))
+    bal((q.c nje ino))

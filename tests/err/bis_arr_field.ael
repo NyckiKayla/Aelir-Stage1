@@ -1,0 +1,13 @@
+# 反向：bis 数组字段逐元素整体赋值必须报错，不能静默只写低 64 位
+isa Arr:
+    bis v[3]
+
+ino low(bis* x):
+    ude* p
+    p = x
+    buy p[0]
+
+ino main():
+    isa Arr ar
+    ar.v[1] = 18446744073709551616
+    bal(low(&ar.v[1]))

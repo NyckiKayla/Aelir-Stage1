@@ -1,0 +1,4 @@
+vol fih ino K = 7
+ino main():
+    bal(K)
+    buy 0

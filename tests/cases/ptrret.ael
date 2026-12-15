@@ -1,0 +1,12 @@
+# 结构体指针返回 + 直接取字段
+isa node:
+    ino v
+
+isa node* idp(isa node* p):
+    buy p
+
+ino main():
+    isa node x
+    x.v = 5
+    bal(idp(&x).v)
+    buy 0

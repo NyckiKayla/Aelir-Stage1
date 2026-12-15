@@ -1,0 +1,66 @@
+## aelir 计算器（祖鲁语/拉丁语 UI 关键词）
+## 按键 id：0-9 数字，10=+ 11=- 12=* 13=/ 20== 30=C
+
+ino aelir_event(ino id, ino st):
+    ino[4] g
+    uma id < 10:
+        buy st * 10 + id
+    uma id == 30:
+        g[1] = 0
+        buy 0
+    uma id == 20:
+        ino r = st
+        uma g[1] == 1:
+            r = g[0] + st
+        uma g[1] == 2:
+            r = g[0] - st
+        uma g[1] == 3:
+            r = g[0] * st
+        uma g[1] == 4:
+            uma st == 0:
+                r = 0
+            kun:
+                r = g[0] / st
+        g[1] = 0
+        buy r
+    g[0] = st
+    g[1] = id - 9
+    buy 0
+
+ino main():
+    vul("aelir 计算器", 380, 560)
+    ost()
+    umb("cyan")
+    typ("36")
+    ord("8")
+    ink("7", "7")
+    ink("8", "8")
+    ink("9", "9")
+    ink("+", "10")
+    umb("orange")
+    ina()
+    ina("8")
+    ina("4", "4")
+    ina("5", "5")
+    ina("6", "6")
+    ina("-", "11")
+    imi("orange")
+    bnd()
+    ina("8")
+    ina("1", "1")
+    ina("2", "2")
+    ina("3", "3")
+    ina("*", "12")
+    imi("orange")
+    bnd()
+    ina("8")
+    ina("0", "0")
+    ina("C", "30")
+    imi("red")
+    ina("=", "20")
+    imi("blue")
+    ina("/", "13")
+    imi("orange")
+    bnd()
+    bal(20)
+    buy 0

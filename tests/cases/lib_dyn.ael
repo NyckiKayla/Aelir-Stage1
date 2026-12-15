@@ -1,0 +1,39 @@
+# lib/dyn：动态缓冲长大/缩小（另开一块 + 拷过去，旧块交给 GC）
+uti "s1/lib/dyn.ael"
+
+ino main():
+    uhl* b
+    ude* v
+    ude* w
+    ude i
+    # 字节缓冲：8 → 16
+    b = aug(0, 0, 8)
+    i = 0
+    nge i < 5:
+        b[i] = 65 + i
+        i = i + 1
+    b = aug(b, 8, 16)
+    i = 0
+    nge i < 16:
+        nud(b[i])
+        bha(" ")
+        i = i + 1
+    bha("\n")
+    # 8 字节元素：4 → 8
+    v = aug8(0, 0, 4)
+    i = 0
+    nge i < 4:
+        v[i] = i * 10
+        i = i + 1
+    w = aug8(v, 4, 8)
+    i = 0
+    nge i < 8:
+        nud(w[i])
+        bha(" ")
+        i = i + 1
+    bha("\n")
+    # 缩小到 2 个：保留前两个
+    v = aug8(w, 8, 2)
+    bal(v[0])
+    bal(v[1])
+    buy 0

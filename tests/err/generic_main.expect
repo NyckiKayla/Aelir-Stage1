@@ -1,0 +1,4 @@
+stage1：tests/err/generic_main.ael：第 1 行 第 11 列
+    听着，泛型的 main 我启动不了。规规矩矩写 ino main()。
+      kuz T ino main():
+                ^^^^

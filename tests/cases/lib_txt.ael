@@ -1,0 +1,16 @@
+# lib/txt：行 / 词 / 字节统计 + 按行找子串（tools/wc、tools/grep 的内核）
+uti "s1/lib/txt.ael"
+
+ino main():
+    uhl* s
+    s = "hello world\naelir 语言\n\n第三个 hello 行\n"
+    bal(lnc(s))
+    bal(wdc(s))
+    bal(byc(s))
+    # 没有末尾换行的最后一行也算一行
+    bal(lnc("a\nb"))
+    # 找子串：打印 `行号:内容`
+    bal(grp("hello", s))
+    bal(grq("hello", s))
+    bal(grq("没出现", s))
+    buy 0

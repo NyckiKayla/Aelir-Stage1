@@ -1,0 +1,58 @@
+# packed 结构体里位域是连续排的：类型变窄/变宽都接着往下挤，
+# 允许横跨字节边界（C 的 __attribute__((packed)) 就是这么干的）。
+pac isa P:
+    uhl a: 3
+    fus b: 9
+    uhl c: 6
+    uhl d: 2
+    ino e: 20
+    uhl f
+    fus g
+
+isa Q:
+    uhl a: 3
+    fus b: 9
+    uhl c: 6
+    uhl d: 2
+    ino e: 20
+    uhl f
+    fus g
+
+ino main():
+    isa P p
+    p.a = 5
+    p.b = 200
+    p.c = 45
+    p.d = 2
+    p.e = 123456
+    p.f = 200
+    p.g = 1000
+    bal(p.a)
+    bal(p.b)
+    bal(p.c)
+    bal(p.d)
+    bal(p.e)
+    bal(p.f)
+    bal(p.g)
+    bal(mag(P))
+    bal(&p.f - &p)
+    bal(&p.g - &p)
+    isa Q q
+    q.a = 5
+    q.b = 200
+    q.c = 45
+    q.d = 2
+    q.e = 123456
+    q.f = 200
+    q.g = 1000
+    bal(q.a)
+    bal(q.b)
+    bal(q.c)
+    bal(q.d)
+    bal(q.e)
+    bal(q.f)
+    bal(q.g)
+    bal(mag(Q))
+    bal(&q.f - &q)
+    bal(&q.g - &q)
+    buy 0

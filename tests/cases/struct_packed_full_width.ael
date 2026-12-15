@@ -1,0 +1,28 @@
+# packed 里「整宽位域」也不能当普通字段：ino b:64 前面已经占了 4 位，
+# 它仍要从第 4 位开始跨 9 个字节（C 就这样），后面的字段偏移才不差 1。
+pac isa S:
+    ino a: 4
+    ino b: 64
+    fus c
+    uhl d: 8
+    uhl e: 16
+    ino f
+
+ino main():
+    bal(mag(S))
+    isa S s
+    s.a = 7
+    s.b = 123456789012345
+    s.c = -3
+    s.d = 250
+    s.e = 40000
+    s.f = 999
+    bal(s.a)
+    bal(s.b)
+    bal(s.c)
+    bal(s.d)
+    bal(s.e)
+    bal(s.f)
+    bal(&s.c - &s)
+    bal(&s.f - &s)
+    buy 0

@@ -1,0 +1,10 @@
+ino main():
+    nta x
+    ino n
+    n = 3
+    x = guq(n)
+    fra(x * 2.0)
+    bal(phe(x))
+    fra(1e3)
+    fra(2.5e-1)
+    buy 0

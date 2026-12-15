@@ -1,0 +1,11 @@
+# 结构体值传给整数形参：必须报错
+isa node:
+    ino v
+
+ino take(ino v):
+    buy v
+
+ino main():
+    isa node n
+    take(n)
+    buy 0

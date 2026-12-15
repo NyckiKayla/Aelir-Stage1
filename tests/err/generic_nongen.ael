@@ -1,0 +1,6 @@
+ino f(ino a):
+    buy a
+
+ino main():
+    bal(f(kuz ino, 1))
+    buy 0

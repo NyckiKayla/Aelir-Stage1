@@ -1,0 +1,17 @@
+# 无符号除/模：ude 是 64 位无符号，uhl 是 8 位无符号
+ino main():
+    ude a
+    uhl b
+    a = 0 - 8
+    nud(a / 4)
+    bha("\n")
+    nud(a % 4)
+    bha("\n")
+    b = 250
+    nud(b / 4)
+    bha("\n")
+    ino c
+    c = 0 - 8
+    bal(c / 4)
+    bha("\n")
+    buy 0

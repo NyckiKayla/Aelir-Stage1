@@ -1,0 +1,20 @@
+# buf.ael 的比较：bcp（两个缓冲）、bcs（缓冲 vs C 串）
+uti "s1/lib/buf.ael"
+
+ino main():
+    isa buf a
+    isa buf b
+    bini(&a, 32)
+    bini(&b, 32)
+    bas(&a, "abc")
+    bas(&b, "abc")
+    bal(bcp(&a, &b))
+    bas(&b, "d")
+    bal(bcp(&a, &b))
+    bal(bcp(&b, &a))
+    bze(&a)
+    bas(&a, "abc")
+    bal(bcs(&a, "abc"))
+    bal(bcs(&a, "abd"))
+    bal(bcs(&a, "ab"))
+    buy 0

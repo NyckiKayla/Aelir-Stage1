@@ -1,0 +1,9 @@
+# B1：返回本函数栈上的地址
+ino addr_of():
+    ino x
+    x = 5
+    buy &x
+
+ino main():
+    bal(addr_of())
+    buy 0

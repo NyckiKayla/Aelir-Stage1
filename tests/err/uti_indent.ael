@@ -1,0 +1,3 @@
+ino main():
+    uti "../lib/priv_fn.ael"
+    buy 0

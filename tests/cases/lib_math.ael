@@ -1,0 +1,23 @@
+# lib/math：整数数学小工具
+uti "s1/lib/math.ael"
+
+ino main():
+    bal(abs(-7))
+    bal(abs(5))
+    bal(min(3, 9))
+    bal(max(3, 9))
+    bal(mod(-7, 3))
+    bal(mod(7, 3))
+    bal(mod(7, 0))
+    bal(dcm(48, 18))
+    bal(dcm(0, 5))
+    bal(pot(2, 10))
+    bal(pot(3, 0))
+    bal(pot(2, -1))
+    bal(rad(99))
+    bal(rad(100))
+    bal(pri(97))
+    bal(pri(96))
+    bal(pri(2))
+    bal(pri(1))
+    buy 0

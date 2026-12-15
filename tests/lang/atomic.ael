@@ -1,0 +1,41 @@
+# 原子操作 / 内存屏障 / 内联汇编的自检程序（tests/run.sh 比对输出）
+ino cnt
+
+ino main():
+    cnt = 10
+    ato add cnt, 5
+    bha("add ")
+    bal(cnt)
+    bha("\n")
+    ato sub cnt, 3
+    bha("sub ")
+    bal(cnt)
+    bha("\n")
+    ato swap cnt, 42
+    bha("swap ")
+    bal(cnt)
+    bha("\n")
+    ato cas cnt, 42, 99
+    bha("cas 成功 ")
+    bal(cnt)
+    bha("\n")
+    ato cas cnt, 1, 7
+    bha("cas 失败 ")
+    bal(cnt)
+    bha("\n")
+    ato load cnt
+    bha("load ")
+    bal(cnt)
+    bha("\n")
+    bam
+    # 内联汇编：adr 把变量地址装进寄存器，再用 lock 指令原子加 10
+    adr rdx, cnt
+    hln "mov rcx, 10"
+    hln "lock xadd qword ptr [rdx], rcx"
+    bha("hln xadd ")
+    bal(cnt)
+    bha("\n")
+    # 内联汇编的字节形式（144 = nop，连发三个）
+    hln 144, 144, 144
+    bha("hln bytes ok\n")
+    buy 0

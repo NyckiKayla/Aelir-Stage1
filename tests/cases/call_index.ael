@@ -1,0 +1,29 @@
+# 返回值直接带下标：f(x)[i]（指针返回值）与 f(x).f（结构体指针返回值）
+isa Pt:
+    ino x
+    ino y
+
+uhl* fptr(uhl* s):
+    buy s
+
+ino* fint(ino* p):
+    buy p
+
+isa Pt* fpt(isa Pt* p):
+    buy p
+
+ino main():
+    uhl t[8]
+    ino a[4]
+    ino v
+    isa Pt q
+    t[0] = 65
+    t[3] = 68
+    a[2] = 77
+    q.x = 5
+    v = fptr(&t)[0]
+    bal(v)
+    bal(fptr(&t)[3])
+    bal(fint(&a)[2])
+    bal(fpt(&q).x)
+    buy 0

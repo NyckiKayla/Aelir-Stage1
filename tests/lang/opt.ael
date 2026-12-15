@@ -1,0 +1,14 @@
+# 编译器优化的自检源：常量折叠 + 相邻 push/pop 变成 mov
+# （tests/run.sh 会把这份编成 .s，然后检查两件事）
+ino f(ino a, ino b):
+    buy a - b
+
+ino main():
+    ino x
+    ino y
+    y = 40
+    x = 2 + 3 * 4          # 常量折叠：应该直接是 mov rax, 14
+    x = f(x, y)            # 实参传参：不该再出现 push rax / pop rdi 相邻
+    bal(x)
+    bha("\n")
+    buy 0

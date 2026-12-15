@@ -1,0 +1,29 @@
+# fus（2 字节）字段赋值只能动自己那两个字节，不许把邻居/栈帧一起写坏
+isa W:
+    uhl a
+    fus b
+    uhl c
+
+pac isa P:
+    fus p
+    fus q
+
+ino fill():
+    isa P s
+    s.p = 4660
+    s.q = 22136
+    bal(s.p)
+    bal(s.q)
+    buy 0
+
+ino main():
+    isa W w
+    w.a = 200
+    w.c = 250
+    w.b = 1234
+    bal(w.a)
+    bal(w.b)
+    bal(w.c)
+    bal(mag(W))
+    fill()
+    buy 0

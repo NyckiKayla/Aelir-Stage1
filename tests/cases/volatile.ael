@@ -1,0 +1,8 @@
+# volatile：语法上接受 vol 修饰符；编译器不做重排/删除，读写照常发射
+vol ino g
+ino main():
+    vol ino x
+    x = 7
+    g = 9
+    bal(x + g)
+    buy 0

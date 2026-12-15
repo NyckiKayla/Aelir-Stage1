@@ -1,0 +1,45 @@
+pac isa Vec kuz T:
+    uhl f: 3
+    T x
+
+isa Pair kuz T:
+    uhl f: 3
+    T x
+
+pac isa Cells kuz T:
+    uhl a: 4
+    uhl b: 4
+    T q[2]
+
+isa CellsN:
+    uhl a: 4
+    uhl b: 4
+    ino q[2]
+
+pac isa Net:
+    fus sport
+    fus dport
+    ino seq: 32
+    ino ack: 32
+    uhl x2: 4
+    uhl off: 4
+    uhl flags
+    fus win
+
+ino main():
+    bal(mag(Pair kuz ino))
+    bal(mag(Vec kuz ino))
+    bal(mag(Cells kuz ino))
+    bal(mag(CellsN))
+    bal(mag(Net))
+    isa Vec kuz ino v
+    v.f = 6
+    v.x = 44
+    bal(v.f)
+    bal(v.x)
+    isa Cells kuz ino c
+    c.q[0] = 11
+    c.q[1] = 22
+    bal(c.q[0])
+    bal(c.q[1])
+    buy 0

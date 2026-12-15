@@ -1,0 +1,30 @@
+# khe 列表（khe 10, 11, 12:）：同一个体接多个值；跳转表的空档要跳默认
+ino f(ino v):
+    khw v:
+        khe 0:
+            buy 100
+        khe 10, 11, 12:
+            buy 200
+        khe -3, -2, -1:
+            buy 300
+        kha:
+            buy 0
+    buy 0 - 1
+
+ino main():
+    ino i
+    ino s
+    i = -5
+    s = 0
+    nge i < 15:
+        s = s + f(i)
+        i = i + 1
+    bal(s)
+    bal(f(0))
+    bal(f(10))
+    bal(f(11))
+    bal(f(12))
+    bal(f(13))
+    bal(f(-2))
+    bal(f(-4))
+    buy 0

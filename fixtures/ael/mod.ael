@@ -1,0 +1,6 @@
+elu ino add(ino a, ino b):
+    buy a + b
+
+col ino main():
+    bal(add(2, 3))
+    buy 0

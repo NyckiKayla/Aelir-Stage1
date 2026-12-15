@@ -1,0 +1,7 @@
+# 菱形导入：d4 被 d2 和 d3 各 include 一次，只能展开一遍
+uti "../lib/d2.ael"
+uti "../lib/d3.ael"
+
+ino main():
+    bal(eight())
+    buy 0

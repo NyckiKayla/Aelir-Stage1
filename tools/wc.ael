@@ -1,0 +1,25 @@
+# wc：行 词 字节 文件
+#   ./s1/s1 tools/wc.ael /tmp/wc && /tmp/wc 文件
+uti "s1/lib/io.ael"
+uti "s1/lib/txt.ael"
+
+ino main():
+    uhl* s
+    uma ina() < 2:
+        bha("用法：wc 文件\n")
+        buy 1
+    s = red(tho(1))
+    uma s == 0:
+        bha("读不出来：")
+        bha(tho(1))
+        bha("\n")
+        buy 1
+    nud(lnc(s))
+    bha(" ")
+    nud(wdc(s))
+    bha(" ")
+    nud(byc(s))
+    bha(" ")
+    bha(tho(1))
+    bha("\n")
+    buy 0

@@ -1,0 +1,5 @@
+# bal 只认 64 位；bis 要取肢再打
+ino main():
+    bis a = 5
+    bal(a)
+    buy 0

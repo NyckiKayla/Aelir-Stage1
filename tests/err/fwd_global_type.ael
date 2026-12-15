@@ -1,0 +1,9 @@
+# 声明是标量、定义成数组：前后不是同一个人
+nga ino g
+
+ino main():
+    g = 1
+    bal(g)
+    buy 0
+
+ino g[4]

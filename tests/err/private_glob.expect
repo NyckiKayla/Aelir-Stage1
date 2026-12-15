@@ -1,0 +1,5 @@
+stage1：tests/err/private_glob.ael：第 4 行 第 5 列
+    见鬼，fih 私有名字不跨文件。要么把 fih 去掉。
+      bal(secret)
+          ^^^^^^
+    你是不是想写「secret」？

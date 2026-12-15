@@ -1,0 +1,66 @@
+# khw / khe / kha：整数 switch（不穿透，值只求一次）
+ino code(ino v):
+    khw v:
+        khe 0:
+            buy 100
+        khe 1:
+            buy 101
+        khe 2:
+            buy 102
+        khe -1:
+            buy 199
+        khe 2147483648:
+            buy 300
+        kha:
+            buy 999
+    buy 0
+
+ino tally(ino n):
+    ino i
+    ino s
+    i = 0
+    s = 0
+    nge i < n:
+        khw i % 5:
+            khe 0:
+                s = s + 1
+            khe 1:
+                s = s + 10
+            khe 2:
+                s = s + 100
+            kha:
+                s = s + 1000
+        i = i + 1
+    buy s
+
+ino main():
+    ino i
+    ino v
+    ino s
+    bal(code(0))
+    bal(code(1))
+    bal(code(2))
+    bal(code(-1))
+    bal(code(2147483648))
+    bal(code(7))
+    bal(tally(10))
+    i = 0
+    s = 0
+    nge i < 3:
+        khw tally(1):
+            khe 1000:
+                s = s + 1
+            kha:
+                s = s + 5
+        i = i + 1
+    bal(s)
+    v = 3
+    uma v > 0:
+        khw v:
+            khe 3:
+                bha("three\n")
+            kha:
+                bha("other\n")
+    kun:
+        bha("neg\n")
+    buy 0

@@ -1,0 +1,6 @@
+ino f(ino x, fus y):
+    buy x + y
+
+ino main():
+    bal(f(4000000000, 40000))
+    buy 0

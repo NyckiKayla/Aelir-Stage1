@@ -1,0 +1,369 @@
+# 拼 JSON（写进现成的字节缓冲；解析还没做，见文末说明）
+#
+#   uti "s1/lib/json.ael"
+#
+#   和 fmt 一样：第一个参数是目标缓冲，最后一个参数是写入位置，返回新的位置。
+#
+#   obg(d, 位置)              写 `{`（拉丁 objectum 对象）
+#   oed(d, 位置)              写 `}`
+#   abg(d, 位置)              写 `[`（拉丁 aggregatum 聚集）
+#   aed(d, 位置)              写 `]`
+#   sep(d, 位置, 第一个)      写逗号；`第一个` 传 1 时不写（方便循环里统一调用）
+#   kvk(d, 键, 位置)          写 `"键": `（键会转义）
+#   kvi(d, 键, 整数, 位置)    写 `"键": 整数`
+#   kvs(d, 键, 串, 位置)      写 `"键": "串"`（串会转义）
+#   esc(d, 串, 位置)          只写转义后的串（不带引号）（拉丁 ex-scribere）
+#   qui(d, 串, 位置)          写带引号、转义好的串
+#   vin(d, 整数, 位置)        写整数（拉丁 vinculum? 其实就是数字，保持短名）
+#
+# 转义规则：`"` → `\"`，`\` → `\\`，换行 → `\n`，回车 → `\r`，制表 → `\t`，
+# 其它小于 0x20 的字节 → `\u00XX`。中文（UTF-8 多字节）原样写出去。
+
+ino esc(uhl* d, uhl* s, ino at):
+    ino i
+    ino c
+    i = 0
+    nge s[i] != 0:
+        c = s[i]
+        uma c == 34:
+            at = putc2(d, 92, at)
+            at = putc2(d, 34, at)
+        kun:
+            uma c == 92:
+                at = putc2(d, 92, at)
+                at = putc2(d, 92, at)
+            kun:
+                uma c == 10:
+                    at = putc2(d, 92, at)
+                    at = putc2(d, 110, at)
+                kun:
+                    uma c == 13:
+                        at = putc2(d, 92, at)
+                        at = putc2(d, 114, at)
+                    kun:
+                        uma c == 9:
+                            at = putc2(d, 92, at)
+                            at = putc2(d, 116, at)
+                        kun:
+                            uma c < 32:
+                                at = putc2(d, 92, at)
+                                at = putc2(d, 117, at)
+                                at = putc2(d, 48, at)
+                                at = putc2(d, 48, at)
+                                at = putc2(d, hexd(c / 16), at)
+                                at = putc2(d, hexd(c % 16), at)
+                            kun:
+                                d[at] = c
+                                at = at + 1
+        i = i + 1
+    d[at] = 0
+    buy at
+
+ino hexd(ino v):
+    uma v < 10:
+        buy 48 + v
+    buy 87 + v
+
+ino putc2(uhl* d, ino c, ino at):
+    d[at] = c
+    buy at + 1
+
+ino qui(uhl* d, uhl* s, ino at):
+    at = putc2(d, 34, at)
+    at = esc(d, s, at)
+    at = putc2(d, 34, at)
+    d[at] = 0
+    buy at
+
+ino obg(uhl* d, ino at):
+    at = putc2(d, 123, at)
+    d[at] = 0
+    buy at
+
+ino oed(uhl* d, ino at):
+    at = putc2(d, 125, at)
+    d[at] = 0
+    buy at
+
+ino abg(uhl* d, ino at):
+    at = putc2(d, 91, at)
+    d[at] = 0
+    buy at
+
+ino aed(uhl* d, ino at):
+    at = putc2(d, 93, at)
+    d[at] = 0
+    buy at
+
+# first 传 1 表示“这是第一个成员”，此时不写逗号
+ino sep(uhl* d, ino at, ino first):
+    uma first == 1:
+        buy at
+    at = putc2(d, 44, at)
+    d[at] = 0
+    buy at
+
+ino kvk(uhl* d, uhl* k, ino at):
+    at = qui(d, k, at)
+    at = putc2(d, 58, at)
+    at = putc2(d, 32, at)
+    d[at] = 0
+    buy at
+
+ino kvi(uhl* d, uhl* k, ino v, ino at):
+    at = kvk(d, k, at)
+    at = vin(d, v, at)
+    d[at] = 0
+    buy at
+
+ino kvs(uhl* d, uhl* k, uhl* s, ino at):
+    at = kvk(d, k, at)
+    at = qui(d, s, at)
+    d[at] = 0
+    buy at
+
+ino vin(uhl* d, ino v, ino at):
+    uhl rev[24]
+    ino i
+    ino j
+    ino c
+    uma v < 0:
+        at = putc2(d, 45, at)
+        v = 0 - v
+    uma v == 0:
+        at = putc2(d, 48, at)
+        d[at] = 0
+        buy at
+    i = 0
+    nge v > 0 && i < 20:
+        rev[i] = 48 + v % 10
+        v = v / 10
+        i = i + 1
+    j = 0
+    nge j < i:
+        d[at] = rev[i - 1 - j]
+        at = at + 1
+        j = j + 1
+    d[at] = 0
+    buy at
+
+# 上面都是“写”，没有“读”。解析 JSON 要能分配、能存字符串，还没做——
+# 要用就先用 str.ael 的 inv/invf 自己抠（只读的固定结构足够用），
+# 这条路记在 README 的「已知限制」里。
+
+# ================ 读：游标式解析（只认自己写得出来的子集 + 常见转义）================
+#
+#   isa jsn j            游标：s（源串）/ p（当前位置）
+#   jin(&j, 源串)        初始化
+#   jws(&j)              越过空白
+#   job(&j) / joc(&j)    吃 `{` / `}`
+#   jab(&j) / jae(&j)    吃 `[` / `]`
+#   jmo(&j)              还有下一个元素吗（下一个非空白不是 `}`/`]`/结尾）→ 1/0
+#   jcm(&j)              吃可选的 `,`
+#   jky(&j, 缓冲, 容量)  读 `"键"` 并吃掉冒号，键写进缓冲 → 1/0
+#   jst(&j, 缓冲, 容量)  读字符串（处理 \" \\ \/ \n \t \r \b \f \uXXXX→原字节）→ 1/0
+#   jnu(&j)              读整数（可负）→ 数值；不是数字给 0（配合 jok 判断）
+#   jtf(&j)              读 true / false / null → 1 / 0 / -1（null）；其它 -1
+#   jsk(&j)              跳过一个完整值（对象/数组/串/数字/字面量）
+#   jok(&j)              游标到头了没有（1 = 到头）
+#
+# 解析失败一律返回 0 / -1，不抛错；调用方自己决定要不要报。
+
+isa jsn:
+    uhl* s
+    ino p
+
+ino jin(isa jsn* j, uhl* s):
+    j.s = s
+    j.p = 0
+    buy 0
+
+ino jws(isa jsn* j):
+    nge j.s[j.p] == 32 || j.s[j.p] == 9 || j.s[j.p] == 10 || j.s[j.p] == 13:
+        j.p = j.p + 1
+    buy 0
+
+ino jok(isa jsn* j):
+    jws(j)
+    uma j.s[j.p] == 0:
+        buy 1
+    buy 0
+
+ino job(isa jsn* j):
+    jws(j)
+    uma j.s[j.p] != 123:
+        buy 0
+    j.p = j.p + 1
+    buy 1
+
+ino joc(isa jsn* j):
+    jws(j)
+    uma j.s[j.p] != 125:
+        buy 0
+    j.p = j.p + 1
+    buy 1
+
+ino jab(isa jsn* j):
+    jws(j)
+    uma j.s[j.p] != 91:
+        buy 0
+    j.p = j.p + 1
+    buy 1
+
+ino jae(isa jsn* j):
+    jws(j)
+    uma j.s[j.p] != 93:
+        buy 0
+    j.p = j.p + 1
+    buy 1
+
+ino jmo(isa jsn* j):
+    jws(j)
+    uma j.s[j.p] == 0 || j.s[j.p] == 125 || j.s[j.p] == 93:
+        buy 0
+    buy 1
+
+ino jcm(isa jsn* j):
+    jws(j)
+    uma j.s[j.p] == 44:
+        j.p = j.p + 1
+    buy 0
+
+ino jst(isa jsn* j, uhl* out, ino cap):
+    ino n
+    ino c
+    ino k
+    jws(j)
+    uma j.s[j.p] != 34:
+        buy 0
+    j.p = j.p + 1
+    n = 0
+    nge j.s[j.p] != 34 && j.s[j.p] != 0:
+        c = j.s[j.p]
+        j.p = j.p + 1
+        uma c == 92:
+            c = j.s[j.p]
+            j.p = j.p + 1
+            uma c == 110:
+                c = 10
+            kun:
+                uma c == 116:
+                    c = 9
+                kun:
+                    uma c == 114:
+                        c = 13
+                    kun:
+                        uma c == 98:
+                            c = 8
+                        kun:
+                            uma c == 102:
+                                c = 12
+                            kun:
+                                uma c == 117:
+                                    # \uXXXX：只认 ASCII 那一段（0x00-0x7F），其它给 '?'
+                                    c = hex4(j, &j.p)
+                                    uma c > 127 || c < 0:
+                                        c = 63
+        uma n + 1 < cap:
+            out[n] = c
+            n = n + 1
+    uma j.s[j.p] == 34:
+        j.p = j.p + 1
+    kun:
+        buy 0
+    out[n] = 0
+    buy 1
+
+ino hex4(isa jsn* j, ino* pp):
+    ino i
+    ino v
+    ino d
+    v = 0
+    i = 0
+    nge i < 4 && j.s[pp[0]] != 0:
+        d = hxd(j.s[pp[0]])
+        uma d < 0:
+            buy 63
+        v = v * 16 + d
+        pp[0] = pp[0] + 1
+        i = i + 1
+    buy v
+
+ino hxd(ino c):
+    uma c >= 48 && c <= 57:
+        buy c - 48
+    uma c >= 97 && c <= 102:
+        buy c - 87
+    uma c >= 65 && c <= 70:
+        buy c - 55
+    buy 0 - 1
+
+ino jnum(isa jsn* j):
+    ino v
+    ino neg
+    neg = 0
+    jws(j)
+    uma j.s[j.p] == 45:
+        neg = 1
+        j.p = j.p + 1
+    v = 0
+    uma j.s[j.p] < 48 || j.s[j.p] > 57:
+        buy 0
+    nge j.s[j.p] >= 48 && j.s[j.p] <= 57:
+        v = v * 10 + j.s[j.p] - 48
+        j.p = j.p + 1
+    uma neg == 1:
+        v = 0 - v
+    buy v
+
+ino jtf(isa jsn* j):
+    jws(j)
+    uma j.s[j.p] == 116:
+        j.p = j.p + 4
+        buy 1
+    uma j.s[j.p] == 102:
+        j.p = j.p + 5
+        buy 0
+    uma j.s[j.p] == 110:
+        j.p = j.p + 4
+        buy 0 - 1
+    buy 0 - 1
+
+ino jky(isa jsn* j, uhl* out, ino cap):
+    uma jst(j, out, cap) == 0:
+        buy 0
+    jws(j)
+    uma j.s[j.p] != 58:
+        buy 0
+    j.p = j.p + 1
+    buy 1
+
+ino jsk(isa jsn* j, uhl* tmp, ino cap):
+    ino d
+    jws(j)
+    uma j.s[j.p] == 34:
+        jst(j, tmp, cap)
+        buy 0
+    uma j.s[j.p] == 123 || j.s[j.p] == 91:
+        j.p = j.p + 1
+        d = 1
+        nge d > 0:
+            jws(j)
+            uma j.s[j.p] == 0:
+                buy 0
+            uma j.s[j.p] == 34:
+                jst(j, tmp, cap)
+            kun:
+                uma j.s[j.p] == 123 || j.s[j.p] == 91:
+                    j.p = j.p + 1
+                    d = d + 1
+                kun:
+                    uma j.s[j.p] == 125 || j.s[j.p] == 93:
+                        j.p = j.p + 1
+                        d = d - 1
+                    kun:
+                        j.p = j.p + 1
+        buy 0
+    nge j.s[j.p] != 0 && j.s[j.p] != 44 && j.s[j.p] != 125 && j.s[j.p] != 93:
+        j.p = j.p + 1
+    buy 0

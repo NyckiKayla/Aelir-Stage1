@@ -1,0 +1,16 @@
+# 过程间：被调函数把形参的指针存进全局
+ude g_keep
+
+ino sabe(ude* p):
+    g_keep = p
+    buy 0
+
+ino main():
+    ino v
+    ude* h
+    v = 7
+    sabe(&v)
+    h = akha(8)
+    h[0] = 1
+    sabe(h)
+    buy 0

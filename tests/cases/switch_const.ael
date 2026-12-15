@@ -1,0 +1,30 @@
+ino f(ino x):
+    khw x:
+        khe 1 + 2:
+            bal(12)
+        khe 1 << 4:
+            bal(16)
+        khe (8 + 2) / 2:
+            bal(5)
+        khe ~0:
+            bal(-1)
+        khe 100 % 7 + 8 * 2:
+            bal(18)
+        khe 3 & 6 | 8:
+            bal(10)
+        khe -5 + 2:
+            bal(-3)
+        kha:
+            bal(99)
+    buy 0
+
+ino main():
+    f(3)
+    f(16)
+    f(3)
+    f(-1)
+    f(18)
+    f(10)
+    f(-3)
+    f(7)
+    buy 0

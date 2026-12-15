@@ -1,0 +1,7 @@
+ino main():
+    uhl b[16]
+    imi(&b, "zulu")
+    bal(khi(&b, 0))
+    bal(khi(&b, 1))
+    bal(khi(&b, 3))
+    buy 0

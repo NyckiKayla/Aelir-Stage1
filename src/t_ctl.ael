@@ -1,0 +1,20 @@
+ino main():
+    ino i
+    ino s
+    s = 0
+    i = 0
+    nge i < 10:
+        i = i + 1
+        uma i == 3:
+            qhu
+        uma i == 6:
+            phu
+        s = s + i
+    bal(s)
+    ino a[4]
+    a[2] = 5
+    ino* p
+    p = &a[2]
+    ngi:
+        bal(*p)
+    buy 0

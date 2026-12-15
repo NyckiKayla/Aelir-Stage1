@@ -1,0 +1,24 @@
+# 指针经函数往返 / 取数组元素地址：拿回来的仍是本函数栈上的地址
+ude* id(ude* p):
+    buy p
+
+ino f1():
+    ino x
+    ude* q
+    x = 5
+    q = id(&x)
+    buy q
+
+ino f2():
+    ino a[4]
+    ude* r
+    a[0] = 1
+    r = &a[1]
+    buy r
+
+ino main():
+    ude* s
+    s = f1()
+    s = f2()
+    bal(s[0])
+    buy 0
